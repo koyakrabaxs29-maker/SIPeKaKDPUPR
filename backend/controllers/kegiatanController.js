@@ -911,6 +911,10 @@ const getKegiatanById = async (req, res) => {
 // Developer ID: Oultra29 - Handler updateKegiatan terisolasi per sotk_id
 const updateKegiatan = async (req, res) => {
   try {
+    if (typeof schemaReady !== 'undefined') {
+      await schemaReady;
+    }
+
     const id = Number(req.params?.id);
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
@@ -919,8 +923,34 @@ const updateKegiatan = async (req, res) => {
       });
     }
 
-    const userSotkId = req.user?.sotk_id ?? req.user?.sotkId ?? null;
-    const body = req.body || {};
+    const userSotkId =
+      typeof resolveUserSotkId === 'function'
+        ? await resolveUserSotkId(req)
+        : (req.user?.sotk_id ?? req.user?.sotkId ?? null);
+
+    const body = {
+      ...(req.body?.data && typeof req.body.data === 'object' ? req.body.data : {}),
+      ...(req.body || {})
+    };
+
+    const floatFields = new Set([
+      'nilai_kontrak',
+      'pagu_anggaran',
+      'nilai_addendum',
+      'persentase_fisik'
+    ]);
+
+    const intFields = new Set([
+      'tahun_anggaran'
+    ]);
+
+    const fieldCastMap = {
+      nilai_kontrak: '::double precision',
+      pagu_anggaran: '::double precision',
+      nilai_addendum: '::double precision',
+      persentase_fisik: '::double precision',
+      tahun_anggaran: '::integer'
+    };
 
     const allowedFields = [
       'nama_kegiatan',
@@ -928,9 +958,14 @@ const updateKegiatan = async (req, res) => {
       'penyedia_jasa',
       'nilai_kontrak',
       'pagu_anggaran',
+      'nilai_addendum',
       'tahun_anggaran',
       'kategori',
       'keterangan',
+      'sumber_dana',
+      'sub_kegiatan',
+      'kode_sub_kegiatan',
+      'kode_rekening',
       'lokasi',
       'nomor_kontrak',
       'waktu_pelaksanaan',
@@ -949,12 +984,41 @@ const updateKegiatan = async (req, res) => {
 
     for (const field of allowedFields) {
       if (Object.prototype.hasOwnProperty.call(body, field) && body[field] !== undefined) {
-        params.push(body[field]);
-        setClauses.push(`${field} = $${params.length}`);
+        let val = body[field];
+
+        if (floatFields.has(field) || intFields.has(field)) {
+          if (val === '' || val === null) {
+            val = null;
+          } else {
+            const numVal = Number(String(val).replace(/,/g, ''));
+            if (!Number.isFinite(numVal)) {
+              return res.status(400).json({
+                success: false,
+                message: `Nilai field ${field} tidak valid.`
+              });
+            }
+            val = intFields.has(field) ? Math.trunc(numVal) : numVal;
+          }
+        } else if (typeof val === 'string' && val.trim() === '') {
+          val = field === 'tanggal_kontrak' || field === 'tanggal_selesai_kontrak' ? null : '';
+        } else if (val !== null && typeof val !== 'string') {
+          val = String(val);
+        }
+
+        params.push(val);
+        const pgCast = fieldCastMap[field] || '::text';
+        setClauses.push(`${field} = $${params.length}${pgCast}`);
       }
     }
 
-    setClauses.push('updated_at = NOW()');
+    if (setClauses.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Tidak ada data perubahan yang dikirim untuk diperbarui.'
+      });
+    }
+
+    setClauses.push('updated_at = NOW()', '"updatedAt" = NOW()');
 
     params.push(id);
     const idParamIdx = params.length;
@@ -962,15 +1026,15 @@ const updateKegiatan = async (req, res) => {
     let sotkCondition = '';
     if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
       const parsedSotkId = Number(userSotkId);
-      params.push(Number.isFinite(parsedSotkId) ? parsedSotkId : userSotkId);
-      sotkCondition = ` AND sotk_id = $${params.length}`;
+      params.push(Number.isFinite(parsedSotkId) ? Math.trunc(parsedSotkId) : String(userSotkId));
+      sotkCondition = ` AND sotk_id = $${params.length}::integer`;
     }
 
     const sql = `
       UPDATE kegiatan
       SET ${setClauses.join(', ')}
-      WHERE id = ${idParamIdx}${sotkCondition}
-      RETURNING *
+      WHERE id = $${idParamIdx}::integer${sotkCondition}
+      RETURNING id
     `;
 
     const result = await pool.query(sql, params);
@@ -981,11 +1045,20 @@ const updateKegiatan = async (req, res) => {
       });
     }
 
+    const updatedId = result.rows[0].id;
+    let formattedRow = null;
+    if (typeof BASE_SELECT_QUERY !== 'undefined') {
+      const fullRes = await pool.query(`${BASE_SELECT_QUERY} WHERE k.id = $1::integer`, [updatedId]);
+      if (fullRes.rows.length > 0) {
+        formattedRow = typeof formatRowOutput === 'function' ? formatRowOutput(fullRes.rows[0]) : fullRes.rows[0];
+      }
+    }
+
     return res.status(200).json({
       success: true,
       message: 'Kegiatan berhasil diperbarui.',
-      data: result.rows[0],
-      kegiatan: result.rows[0]
+      data: formattedRow,
+      kegiatan: formattedRow
     });
   } catch (err) {
     console.error('[Oultra29] ERROR UPDATE KEGIATAN:', err.message);
