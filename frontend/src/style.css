@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Tema Segar Sumber Daya Air (SDA) & Utilitas Full-Bleed
+   SIPeKaK DPUPR - Kabupaten Karimun
+   Developer ID / Signature: Oultra29
+   ========================================================================== */
+
+html,
+body {
+  overflow-x: clip;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ecfeff 50%, #f0fdfa 100%);
+  color: #134e4a;
+  min-height: 100vh;
+}
+
+.sda-full-bleed {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+}
+
+.sda-inner {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .sda-inner {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sda-inner {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sda-full-bleed {
+    width: 100% !important;
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Sistem Tombol Standar SDA (Tema Biru-Aqua Segar - Zero White/Amber CTA)
+   Kecuali Tombol Edit (Amber) & Delete/Hapus (Rose/Red)
+   Developer ID / Signature: Oultra29
+   ========================================================================== */
+@layer components {
+  /* Tombol Kaca Biru-Aqua di atas Banner */
+  .sda-btn-glass {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
+           bg-white/15 hover:bg-white/25 backdrop-blur-md
+           border border-cyan-200/45 text-white hover:text-cyan-100
+           text-xs font-extrabold uppercase tracking-wider
+           shadow-[0_6px_18px_rgba(2,132,199,0.22)]
+           transition-all duration-300 cursor-pointer active:scale-95;
+  }
+
+  /* Tombol Kaca Biru Segar untuk Latar Terang (Form / Tabel / Card) */
+  .sda-btn-aqua-soft {
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl
+           bg-sky-500/15 hover:bg-sky-500/20 backdrop-blur-md
+           border border-sky-400/40 text-sky-900 hover:text-sky-700
+           text-xs font-extrabold uppercase tracking-wider
+           shadow-sm transition-all duration-300 cursor-pointer active:scale-95;
+  }
+
+  /* Tombol Utama Biru-Aqua Segar */
+  .sda-btn-cta {
+    @apply inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl
+           bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600
+           hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500
+           text-white border border-cyan-300/60
+           text-xs font-extrabold uppercase tracking-wider
+           shadow-[0_10px_24px_rgba(2,132,199,0.28)]
+           transition-all duration-300 cursor-pointer active:scale-[0.97];
+  }
+
+  .sda-btn-cta-icon {
+    @apply w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white
+           flex items-center justify-center shadow-sm transition-transform duration-300;
+  }
+}
+
+/* Penyelarasan tipografi & sudut seluruh tombol aksi aplikasi */
+button:not(.unstyled-btn),
+a[class*="rounded-xl"][class*="font-bold"],
+a[class*="rounded-xl"][class*="font-extrabold"] {
+  border-radius: 0.75rem !important;
+  letter-spacing: 0.04em;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Seluruh tombol aksi utama (kecuali Edit amber & Hapus rose/red) menggunakan tema Biru-Aqua Segar */
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-gradient-to-r"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-sky-600"],
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-gradient-to-r"][class*="rounded-xl"],
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"],
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"] {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 55%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(103, 232, 249, 0.65) !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.26) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-gradient-to-r"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-sky-600"]:hover,
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-gradient-to-r"][class*="rounded-xl"]:hover,
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"]:hover,
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"]:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #0891b2 55%, #0f766e 100%) !important;
+  color: #ffffff !important;
+}
+
+/* Tombol kaca transparan biru-aqua di atas banner */
+section[class*="from-teal"] button[class*="bg-white/"]:not([class*="amber"]):not([class*="rose"]),
+section[class*="from-teal"] a[class*="bg-white/"]:not([class*="amber"]):not([class*="rose"]) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(186, 230, 253, 0.45) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+section[class*="from-teal"] button[class*="bg-white/"]:not([class*="amber"]):not([class*="rose"]):hover,
+section[class*="from-teal"] a[class*="bg-white/"]:not([class*="amber"]):not([class*="rose"]):hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+  color: #e0f2fe !important;
+}
+

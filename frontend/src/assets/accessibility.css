@@ -1,0 +1,121 @@
+/**
+ * Stylesheet Global Aksesibilitas - SIPeKaK DPUPR Karimun
+ * Developer ID / Signature: Oultra29
+ */
+
+/* Skip to Content Link (Muncul saat ditekan tombol Tab) */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background-color: #f59e0b;
+  color: #020617;
+  font-weight: 800;
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+  top: 1rem;
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Indikator Fokus Keyboard yang Jelas di Seluruh Elemen */
+:focus-visible {
+  outline: 2px solid #fbbf24 !important;
+  outline-offset: 2px !important;
+}
+
+/* 1. Mode Skala Abu-abu (Grayscale) */
+html.a11y-grayscale {
+  filter: grayscale(100%) !important;
+}
+
+/* 2. Mode Kontras Tinggi (High Contrast) */
+html.a11y-high-contrast body,
+html.a11y-high-contrast #app {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+html.a11y-high-contrast div,
+html.a11y-high-contrast header,
+html.a11y-high-contrast footer,
+html.a11y-high-contrast nav,
+html.a11y-high-contrast table,
+html.a11y-high-contrast th,
+html.a11y-high-contrast td {
+  border-color: #facc15 !important;
+}
+
+html.a11y-high-contrast .print-sheet,
+html.a11y-high-contrast .print-sheet * {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+/* 3. Font Mudah Dibaca & Spasi Optimal */
+html.a11y-readable-font body,
+html.a11y-readable-font button,
+html.a11y-readable-font input,
+html.a11y-readable-font select,
+html.a11y-readable-font textarea {
+  font-family: Arial, Helvetica, Verdana, sans-serif !important;
+  letter-spacing: 0.03em !important;
+  word-spacing: 0.08em !important;
+  line-height: 1.65 !important;
+}
+
+/* 4. Sorot Tautan & Tombol Interaktif */
+html.a11y-highlight-links a,
+html.a11y-highlight-links button,
+html.a11y-highlight-links [role="button"],
+html.a11y-highlight-links select,
+html.a11y-highlight-links input {
+  outline: 2px dashed #38bdf8 !important;
+  outline-offset: 2px !important;
+}
+
+html.a11y-highlight-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
+}
+
+/* 5. Kurangi Animasi & Transisi */
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* PROTEKSI CETAK F4: Pastikan mode aksesibilitas tidak merusak hasil print surat */
+@media print {
+  html,
+  html.a11y-grayscale,
+  html.a11y-high-contrast,
+  html.a11y-readable-font {
+    font-size: 16px !important;
+    filter: none !important;
+  }
+
+  .a11y-widget-root,
+  .skip-to-content {
+    display: none !important;
+  }
+
+  html.a11y-highlight-links a,
+  html.a11y-highlight-links button {
+    outline: none !important;
+    text-decoration: none !important;
+  }
+}

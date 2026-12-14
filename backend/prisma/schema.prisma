@@ -1,0 +1,207 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Developer ID: Oultra29
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// 0. MODEL MASTER 6 SOTK OPD DPUPR
+// Developer ID: Oultra29
+// ==========================================
+model sotk {
+  id         Int        @id @default(autoincrement())
+  kode       String     @unique
+  nama       String
+  urutan     Int        @default(1)
+  created_at DateTime   @default(now())
+  updated_at DateTime   @default(now())
+  users      user[]
+  kegiatan   kegiatan[]
+}
+
+// ==========================================
+// 1. MODEL USER / SDA SQUAD
+// ==========================================
+model user {
+  id                 Int             @id @default(autoincrement())
+  nip                String          @unique
+  nama_lengkap       String
+  jabatan_struktural String?
+  jabatan_kegiatan   String?
+  no_handphone       String?
+  photo              String?
+  password           String
+  sotk_id            Int?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  sipd_sync_logs     sipd_sync_log[]
+  sotk               sotk?           @relation(fields: [sotk_id], references: [id], onDelete: SetNull)
+}
+
+// ==========================================
+// 2. MODEL MASTER DPA / RKA SIPD RI
+// ==========================================
+model sipd_dpa {
+  id                Int        @id @default(autoincrement())
+  tahun_anggaran    Int
+  jenis_dokumen     String     @default("DPA-MURNI")
+  nomor_dpa         String?
+  kode_urusan       String?    @default("1.03")
+  kode_sub_urusan   String?    @default("1.03.02")
+  kode_program      String?
+  nama_program      String?
+  kode_kegiatan     String?
+  nama_kegiatan     String?
+  kode_sub_kegiatan String
+  nama_sub_kegiatan String
+  kode_rekening     String
+  uraian_rekening   String
+  sumber_dana       String?
+  pagu_murni        Float      @default(0)
+  pagu_pergeseran   Float?
+  pagu_perubahan    Float?
+  pagu_aktif        Float      @default(0)
+  realisasi_sipd    Float      @default(0)
+  sisa_pagu         Float      @default(0)
+  status_sinkron    String     @default("TERVERIFIKASI")
+  last_synced_at    DateTime?  @default(now())
+  raw_sipd_data     Json?
+  created_by        String?    @default("Oultra29")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  kegiatan          kegiatan[]
+
+  @@unique([tahun_anggaran, kode_sub_kegiatan, kode_rekening])
+}
+
+// ==========================================
+// 3. MODEL LOG IMPORT & SINKRONISASI SIPD
+// ==========================================
+model sipd_sync_log {
+  id                 Int      @id @default(autoincrement())
+  tahun_anggaran     Int
+  jenis_sinkronisasi String
+  metode             String   @default("IMPORT_EXCEL")
+  nama_file_sumber   String?
+  total_baris        Int      @default(0)
+  berhasil           Int      @default(0)
+  gagal              Int      @default(0)
+  status             String   @default("SUKSES")
+  ringkasan          String?
+  detail_error       Json?
+  user_id            Int?
+  developer_id       String?  @default("Oultra29")
+  createdAt          DateTime @default(now())
+
+  user               user?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+}
+
+// ==========================================
+// 4. MODEL KEGIATAN (Perencanaan, Pengawasan, Konstruksi)
+// ==========================================
+model kegiatan {
+  id                      Int          @id @default(autoincrement())
+  sipd_dpa_id             Int?
+  sotk_id                 Int?
+  kategori                String?
+  kode_sub_kegiatan       String?
+  kode_rekening           String?
+  nama_kegiatan           String
+  sub_kegiatan            String?
+  pekerjaan               String?
+  penyedia_jasa           String?
+  pagu_anggaran           Float?
+  nilai_kontrak           Float?
+  nilai_addendum          Float?
+  tahun_anggaran          Int?
+  sumber_dana             String?
+  lokasi                  String?
+  nomor_kontrak           String?
+  waktu_pelaksanaan       String?
+  tanggal_kontrak         String?
+  tanggal_selesai_kontrak String?
+  ppk_nama                String?
+  ppk_nip                 String?
+  pptk_nama               String?
+  pptk_nip                String?
+  keterangan              String?
+  status_kegiatan         String?      @default("Berjalan")
+  persentase_fisik        Float?       @default(0)
+  last_synced_at          DateTime?
+  extra_data              Json?
+  created_by              String?      @default("Oultra29")
+  created_at              DateTime?    @default(now())
+  updated_at              DateTime?    @default(now())
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+
+  sipd_dpa                sipd_dpa?    @relation(fields: [sipd_dpa_id], references: [id], onDelete: SetNull)
+  sotk                    sotk?        @relation(fields: [sotk_id], references: [id], onDelete: SetNull)
+  progres                 progres[]
+  pembayaran              pembayaran[]
+}
+
+// ==========================================
+// 5. MODEL MONITORING PROGRES KEGIATAN
+// ==========================================
+model progres {
+  id               Int       @id @default(autoincrement())
+  kegiatan_id      Int?
+  pekerjaan        String?
+  minggu_ke        Int?      @default(1)
+  anggaran_total   Float?    @default(0)
+  anggaran_terserap Float?   @default(0)
+  termin           String?
+  realisasi_fisik  Float?    @default(0)
+  progres_fisik    Float?    @default(0)
+  target_rencana   Float?    @default(0)
+  deviasi          Float?    @default(0)
+  periode_awal     String?
+  periode_akhir    String?
+  tanggal_laporan  String?
+  status           String    @default("Dalam Proses")
+  keterangan       String?
+  uraian_pekerjaan String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  kegiatan         kegiatan? @relation(fields: [kegiatan_id], references: [id], onDelete: Cascade)
+}
+
+// ==========================================
+// 6. MODEL PEMBAYARAN & BERITA ACARA (F4)
+// ==========================================
+model pembayaran {
+  id               Int      @id @default(autoincrement())
+  kegiatan_id      Int
+  termin           String?
+  nomor_bap        String?
+  tanggal_bap      String?
+  nilai_pembayaran Float?
+  nilai_bruto      Float?
+  potongan_ppn     Float?   @default(0)
+  potongan_pph     Float?   @default(0)
+  jenis_pph        String?
+  nilai_netto      Float?
+  tanggal_bayar    String?
+  status_bayar     String   @default("Belum Lunas")
+  nomor_spp        String?
+  tanggal_spp      String?
+  nomor_spm        String?
+  nomor_sp2d       String?
+  nilai_sp2d       Float?
+  status_sipd      String?  @default("Belum Input SIPD")
+  keterangan       String?
+  dokumen_data     Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  kegiatan         kegiatan @relation(fields: [kegiatan_id], references: [id], onDelete: Cascade)
+}

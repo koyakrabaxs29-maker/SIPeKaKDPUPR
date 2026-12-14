@@ -1,0 +1,10 @@
+# Developer ID: Oultra29
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.env
+**/.env
+*.log
+npm-debug.log*
+.DS_Store
