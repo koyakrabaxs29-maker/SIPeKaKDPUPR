@@ -21,7 +21,21 @@ router.use(verifyToken, authorizeTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN'));
 
 const db = new PrismaClient();
 
+// Oultra29_SOTK_ISOLATION
+const resolveActorSotkId = (req) => {
+  const raw = req?.user?.sotk_id ?? req?.user?.sotkId ?? req?.sotk_id ?? null;
+  const num = Number(raw);
+  return Number.isInteger(num) && num > 0 ? num : null;
+};
+
+const isSuperAdminActor = (req) => {
+  const role = String(req?.user?.role || req?.user?.tier || req?.user?.level || "").toUpperCase();
+  const actorSotkId = resolveActorSotkId(req);
+  return (role === "SUPER_ADMIN" || role === "ADMIN_PUSAT" || role === "ADMIN_DPUPR") && !actorSotkId;
+};
+
 const publicUserSelect = {
+  sotk_id: true,
   id: true,
   nip: true,
   nama_lengkap: true,
@@ -76,7 +90,10 @@ const sortSdaSquad = (list = []) => {
 // GET: Ambil semua data personil SDA Squad (tanpa field password)
 router.get('/', verifyToken, async (req, res) => {
   try {
+    const actorSotkId = resolveActorSotkId(req);
+    const whereClause = !isSuperAdminActor(req) && actorSotkId ? { sotk_id: actorSotkId } : undefined;
     const rawList = await db.user.findMany({
+      where: whereClause,
       orderBy: { id: 'asc' },
       select: publicUserSelect,
     });
@@ -92,10 +109,14 @@ router.get('/', verifyToken, async (req, res) => {
 router.get('/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
+    const actorSotkId = resolveActorSotkId(req);
     const user = await db.user.findUnique({
       where: { id: Number(id) },
       select: publicUserSelect,
     });
+    if (user && !isSuperAdminActor(req) && actorSotkId && Number(user.sotk_id) !== actorSotkId) {
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
+    }
     if (!user) {
       return res
         .status(404)
@@ -141,6 +162,12 @@ router.post('/', verifyToken, async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const actorSotkId = resolveActorSotkId(req);
+    const requestedSotkId = Number(req.body?.sotk_id);
+    const assignedSotkId = !isSuperAdminActor(req)
+      ? actorSotkId
+      : (Number.isInteger(requestedSotkId) && requestedSotkId > 0 ? requestedSotkId : null);
+
     const newUser = await db.user.create({
       data: {
         nip: cleanNip,
@@ -148,6 +175,7 @@ router.post('/', verifyToken, async (req, res) => {
         jabatan_struktural: jabatan_struktural || '',
         jabatan_kegiatan: jabatan_kegiatan || '',
         no_handphone: no_handphone || '',
+        sotk_id: assignedSotkId,
         password: hashedPassword,
       },
       select: publicUserSelect,
@@ -169,6 +197,17 @@ router.post('/', verifyToken, async (req, res) => {
 router.put('/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
+    const actorSotkId = resolveActorSotkId(req);
+    const existingTarget = await db.user.findUnique({
+      where: { id: Number(id) },
+      select: { id: true, sotk_id: true },
+    });
+    if (!existingTarget) {
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
+    }
+    if (!isSuperAdminActor(req) && actorSotkId && Number(existingTarget.sotk_id) !== actorSotkId) {
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
+    }
     const {
       nip,
       nama_lengkap,
@@ -212,6 +251,17 @@ router.put('/:id', verifyToken, async (req, res) => {
 router.delete('/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
+    const actorSotkId = resolveActorSotkId(req);
+    const existingTarget = await db.user.findUnique({
+      where: { id: Number(id) },
+      select: { id: true, sotk_id: true },
+    });
+    if (!existingTarget) {
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
+    }
+    if (!isSuperAdminActor(req) && actorSotkId && Number(existingTarget.sotk_id) !== actorSotkId) {
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
+    }
     await db.user.delete({
       where: { id: Number(id) },
     });
