@@ -73,18 +73,13 @@ router.get('/', async (req, res) => {
     // Developer ID: Oultra29 — Query pembayaran dengan relasi kegiatan aktif
     const pembayaranList = await db.pembayaran.findMany({
       where: {
-        kegiatan: { is: { id: { gt: 0 } } } /* Oultra29 */,
-        // Developer ID: Oultra29 — Isolasi data pembayaran berdasarkan sotk_id pengguna aktif
-        ...(resolveUserSotkId(req.user) !== null
-          ? [
-              {
-                OR: [
-                  { sotk_id: resolveUserSotkId(req.user) },
-                  { kegiatan: { is: { sotk_id: resolveUserSotkId(req.user) } } },
-                ],
-              },
-            ]
-          : []),
+        // Developer ID: Oultra29 — Filter kegiatan aktif dan isolasi sotk_id melalui relasi kegiatan
+        AND: [
+          { kegiatan: { is: { id: { gt: 0 } } } },
+          ...(resolveUserSotkId(req.user) !== null
+            ? [{ kegiatan: { is: { sotk_id: resolveUserSotkId(req.user) } } }]
+            : []),
+        ],
       },
       include: {
         kegiatan: true,
@@ -279,6 +274,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
 
 
 
