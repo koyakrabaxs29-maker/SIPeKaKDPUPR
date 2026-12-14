@@ -3,7 +3,16 @@
 - Developer ID: Oultra29
  */
 const express = require('express');
-const router = express.Router();
+const router = express.Router();
+
+// Developer ID: Oultra29 — Ekstrak sotk_id dari token/session pengguna aktif
+function resolveUserSotkId(user) {
+  if (!user || typeof user !== 'object') return null;
+  const rawId = user.sotk_id ?? user.sotkId ?? user.sotk?.id ?? null;
+  if (rawId === null || rawId === undefined || rawId === '') return null;
+  const parsed = Number(rawId);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
 const { authorizeWriteTiers } = require('../middleware/roleMiddleware');
 const verifyToken = require('../middleware/verifyToken');
 const { validateBusinessPayload } = require('../middleware/businessValidationMiddleware');
@@ -64,9 +73,18 @@ router.get('/', async (req, res) => {
     // Developer ID: Oultra29 — Query pembayaran dengan relasi kegiatan aktif
     const pembayaranList = await db.pembayaran.findMany({
       where: {
-        kegiatan: {
-          isNot: null,
-        },
+        kegiatan: { is: { id: { gt: 0 } } } /* Oultra29 */,
+        // Developer ID: Oultra29 — Isolasi data pembayaran berdasarkan sotk_id pengguna aktif
+        ...(resolveUserSotkId(req.user) !== null
+          ? [
+              {
+                OR: [
+                  { sotk_id: resolveUserSotkId(req.user) },
+                  { kegiatan: { is: { sotk_id: resolveUserSotkId(req.user) } } },
+                ],
+              },
+            ]
+          : []),
       },
       include: {
         kegiatan: true,
@@ -261,6 +279,8 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
+
 
 
 
