@@ -3,7 +3,7 @@
 - Developer ID: Oultra29
  */
 const express = require('express');
-const router = express.Router();
+const router = express.Router();
 
 // Developer ID: Oultra29 — Ekstrak sotk_id dari token/session pengguna aktif
 function resolveUserSotkId(user) {
@@ -21,6 +21,8 @@ router.use(validateBusinessPayload);
 router.use(['POST', 'PUT', 'PATCH', 'DELETE'], authorizeWriteTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN'));
 const { PrismaClient } = require('@prisma/client');
 const db = new PrismaClient();
+// [Oultra29] Alias prisma ke instance db agar handler detail konsisten
+const prisma = db;
 
 const formatPembayaranRow = (row) => {
   if (!row) return row;
