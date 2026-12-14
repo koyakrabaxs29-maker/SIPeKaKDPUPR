@@ -24,6 +24,16 @@ const db = new PrismaClient();
 // [Oultra29] Alias prisma ke instance db agar handler detail konsisten
 const prisma = db;
 
+// [Oultra29] Resolusi sotk_id pemilik record pembayaran (via record langsung atau relasi kegiatan)
+const resolveRecordSotkIdOultra29 = (record) => {
+  if (!record || typeof record !== 'object') return null;
+  const direct = resolveUserSotkId(record);
+  if (direct !== null) return direct;
+  if (record.kegiatan && typeof record.kegiatan === 'object') {
+    return resolveUserSotkId(record.kegiatan);
+  }
+  return null;
+};
 const formatPembayaranRow = (row) => {
   if (!row) return row;
   const dok =
@@ -204,10 +214,39 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT: Perbarui data pembayaran
+// PUT: Perbarui data pembayaran dengan validasi isolasi sotk_id [Oultra29]
 router.put('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'ID pembayaran tidak valid.',
+        developer: 'Oultra29',
+      });
+    }
+
+    const existing = await db.pembayaran.findUnique({
+      where: { id },
+      include: { kegiatan: true },
+    });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Data pembayaran tidak ditemukan.',
+        developer: 'Oultra29',
+      });
+    }
+
+    const actorSotkId = resolveUserSotkId(req.user);
+    const ownerSotkId = resolveRecordSotkIdOultra29(existing);
+    if (actorSotkId !== null && ownerSotkId !== null && actorSotkId !== ownerSotkId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses ditolak: data pembayaran milik SOTK lain.',
+        developer: 'Oultra29',
+      });
+    }
     const b = req.body || {};
 
     const nilaiBayar = parseCurrencyOultra29(b.jumlah_pembayaran ?? b.nilai_pembayaran ?? b.nilai_bruto, 0);
@@ -252,10 +291,39 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE: Hapus data pembayaran
+// DELETE: Hapus data pembayaran dengan validasi isolasi sotk_id [Oultra29]
 router.delete('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'ID pembayaran tidak valid.',
+        developer: 'Oultra29',
+      });
+    }
+
+    const existing = await db.pembayaran.findUnique({
+      where: { id },
+      include: { kegiatan: true },
+    });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Data pembayaran tidak ditemukan.',
+        developer: 'Oultra29',
+      });
+    }
+
+    const actorSotkId = resolveUserSotkId(req.user);
+    const ownerSotkId = resolveRecordSotkIdOultra29(existing);
+    if (actorSotkId !== null && ownerSotkId !== null && actorSotkId !== ownerSotkId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akses ditolak: tidak dapat menghapus data pembayaran milik SOTK lain.',
+        developer: 'Oultra29',
+      });
+    }
     await db.pembayaran.delete({ where: { id } });
     res.json({
       success: true,
@@ -315,6 +383,7 @@ router.get('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
 
 
 
