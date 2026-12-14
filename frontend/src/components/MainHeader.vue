@@ -219,7 +219,7 @@ const openSetting = () => {
                 : 'text-teal-50/90 hover:text-white hover:bg-white/15 border-transparent',
             ]"
           >
-            SDA Squad
+            Personil
           </button>
         </div>
 

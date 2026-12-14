@@ -1,6 +1,6 @@
 <template>
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
-    <!-- Banner SDA Squad -->
+    <!-- Banner {{ bannerPersonilTitle }} -->
     <section
       class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40"
     >
@@ -55,12 +55,12 @@
             <p
               class="text-sm sm:text-base text-cyan-50/95 font-medium leading-relaxed"
             >
-              DPUPR Kabupaten Karimun Kabupaten Karimun
+              DPUPR Kabupaten Karimun
             </p>
           </div>
         </div>
 
-        <!-- Tombol Tambah Squad -->
+        <!-- Tombol Tambah Personil -->
         <button
           type="button"
           @click="router.push('/squad/tambah')"
@@ -84,7 +84,7 @@
             </svg>
           </div>
 
-          <span>Tambah Squad</span>
+          <span>Tambah Personil</span>
         </button>
       </div>
     </section>
@@ -175,7 +175,7 @@
                   colspan="7"
                   class="text-center py-12 text-teal-700/75 italic"
                 >
-                  Memuat data SDA Squad...
+                  Memuat data personil...
                 </td>
               </tr>
               <tr v-else-if="filteredSquadList.length === 0">
@@ -183,7 +183,7 @@
                   colspan="7"
                   class="text-center py-12 text-teal-700/75 italic"
                 >
-                  Belum ada data personil SDA Squad yang sesuai.
+                  Belum ada data personil yang sesuai.
                 </td>
               </tr>
               <tr
@@ -400,6 +400,39 @@ const handleDelete = async (id, nama) => {
 onMounted(() => {
   fetchSquad();
 });
+
+// Developer ID: Oultra29 — Judul banner dinamis sesuai bidang/SOTK user aktif
+const activeUserProfile = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('user') || localStorage.getItem('auth_user') || '{}') || {};
+  } catch {
+    return {};
+  }
+})();
+
+const bannerPersonilTitle = computed(() => {
+  const raw = String(
+    activeUserProfile?.sotk_nama ||
+    activeUserProfile?.nama_bidang ||
+    activeUserProfile?.bidang ||
+    activeUserProfile?.jabatan_kegiatan ||
+    activeUserProfile?.jabatan_struktural ||
+    ''
+  ).trim();
+  const cleaned = raw
+    .replace(/^(pengelola|pptks*kegiatan|kepalas*bidang|staf)s+/i, '')
+    .replace(/^bidangs+/i, '')
+    .trim();
+  if (!cleaned || /sumber daya air/i.test(cleaned)) {
+    return 'Personil Bidang Sumber Daya Air';
+  }
+  if (/sekretariat/i.test(cleaned)) {
+    return 'Personil Sekretariat';
+  }
+  return `Personil Bidang ${cleaned}`;
+});
+
+
 </script>
 
 

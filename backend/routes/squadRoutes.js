@@ -17,7 +17,7 @@ try {
 const { PrismaClient } = require('@prisma/client');
 const verifyToken = require('../middleware/verifyToken');
 const { authorizeWriteTiers, authorizeTiers } = require('../middleware/roleMiddleware');
-router.use(verifyToken, authorizeTiers('ADMIN_KPA'));
+router.use(verifyToken, authorizeTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN')); // Oultra29
 
 const db = new PrismaClient();
 

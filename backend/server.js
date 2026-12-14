@@ -31,7 +31,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174']; // Oultra29
 const envOrigins = String(process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((o) => o.trim())

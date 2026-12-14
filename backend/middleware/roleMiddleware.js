@@ -10,6 +10,7 @@ const resolveUserTier = (user = {}) => {
   const jabStruk = String(user.jabatan_struktural || '').toLowerCase();
   const nip = String(user.nip || '').trim();
 
+  // Oultra29 — Izinkan peran SOTK & personil DPUPR
   // Tier 1: Administrator Sistem, Kepala Bidang, atau Kuasa Pengguna Anggaran (KPA)
   if (
     String(process.env.SUPERADMIN_NIPS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(nip) ||
@@ -21,7 +22,7 @@ const resolveUserTier = (user = {}) => {
 
   // Tier 2: PPK, PPTK, Bendahara, PPK Keuangan, Tim Teknis, Administrasi Keuangan
   if (
-    /pejabat\s*pembuat\s*komitmen|\bppk\b|pejabat\s*pelaksana\s*teknis|\bpptk\b|bendahara|penatausahaan\s*keuangan|tim\s*teknis|pemeriksa\s*hasil|administrasi\s*keuangan/.test(jabKeg) ||
+    /pejabat\s*pembuat\s*komitmen|\bppk\b|pejabat\s*pelaksana\s*teknis|\bpptk\b|pengelola|sekretaris|kepala\s*sub\s*bagian|\bkasubbag\b|bendahara|penatausahaan\s*keuangan|tim\s*teknis|pemeriksa\s*hasil|administrasi\s*keuangan/.test(jabKeg) ||
     /pejabat\s*fungsional/.test(jabStruk)
   ) {
     return 'PEJABAT_TEKNIS_KEUANGAN';
