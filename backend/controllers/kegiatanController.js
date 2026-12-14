@@ -599,87 +599,114 @@ const resolveUserSotkId = async (req) => {
 const createKegiatan = async (req, res) => {
   try {
     await schemaReady;
-    // Developer ID: Oultra29 — Penyimpanan kegiatan mandiri sinkron dengan 22 parameter nilai
+    // Developer ID: Oultra29 - Penyimpanan kegiatan baru terisolasi per sotk_id
     const p = await extractKegiatanPayload(req.body);
     const userSotkId = await resolveUserSotkId(req);
 
-
-    const values = [
-      p.kode_sub_kegiatan,
-      p.kode_rekening,
-      p.pagu_anggaran,
-      p.nama_kegiatan,
-      p.pekerjaan,
-      p.penyedia_jasa,
-      p.nilai_kontrak,
-      p.tahun_anggaran,
-      p.tanggal_kontrak,
-      p.tanggal_selesai_kontrak,
-      p.kategori,
-      p.keterangan,
-      p.sumber_dana,
-      p.sub_kegiatan,
-      p.lokasi,
-      p.nomor_kontrak,
-      p.waktu_pelaksanaan,
-      p.ppk_nama,
-      p.ppk_nip,
-      p.pptk_nama,
-      p.pptk_nip,
-      JSON.stringify(p.raw ?? {}),
-      numericId,
-      userSotkId
-    ];
-
-    const query = `
-      UPDATE kegiatan SET
-        kode_sub_kegiatan = $1,
-        kode_rekening = $2,
-        pagu_anggaran = $3,
-        nama_kegiatan = $4,
-        pekerjaan = $5,
-        penyedia_jasa = $6,
-        nilai_kontrak = $7,
-        tahun_anggaran = $8,
-        tanggal_kontrak = $9,
-        tanggal_selesai_kontrak = $10,
-        kategori = $11,
-        keterangan = $12,
-        sumber_dana = $13,
-        sub_kegiatan = $14,
-        lokasi = $15,
-        nomor_kontrak = $16,
-        waktu_pelaksanaan = $17,
-        ppk_nama = $18,
-        ppk_nip = $19,
-        pptk_nama = $20,
-        pptk_nip = $21,
-        extra_data = $22::jsonb,
-        updated_at = NOW()
-      WHERE id = $23 AND sotk_id = $24
-      RETURNING id;
-    `;
-    const updated = await pool.query(query, values);
-
-    if (updated.rows.length === 0) {
-      return res.status(404).json({
+    if (userSotkId === null || userSotkId === undefined) {
+      return res.status(403).json({
         success: false,
-        message: `Data kegiatan dengan ID ${numericId} tidak ditemukan.`
+        message: 'SOTK pengguna tidak terdeteksi. Akses pembuatan kegiatan ditolak.'
       });
     }
 
-    const fullRes = await pool.query(`${BASE_SELECT_QUERY} WHERE k.id = $1`, [numericId]);
+    const createdBy =
+      req.user?.nip ||
+      req.user?.nama_lengkap ||
+      p.pptk_nip ||
+      'Oultra29';
 
-    return res.status(200).json({
+    const values = [
+      p.sipd_dpa_id ?? null,
+      p.kategori ?? null,
+      p.kode_sub_kegiatan ?? '',
+      p.kode_rekening ?? '',
+      p.nama_kegiatan || p.nama_sub_kegiatan || 'Kegiatan DPUPR Karimun',
+      p.sub_kegiatan ?? p.nama_sub_kegiatan ?? null,
+      p.pekerjaan ?? null,
+      p.penyedia_jasa ?? null,
+      p.pagu_anggaran ?? 0,
+      p.nilai_kontrak ?? 0,
+      p.nilai_addendum ?? 0,
+      p.tahun_anggaran ?? new Date().getFullYear(),
+      p.sumber_dana ?? 'APBD',
+      p.lokasi ?? null,
+      p.nomor_kontrak ?? null,
+      p.waktu_pelaksanaan ?? null,
+      p.tanggal_kontrak ?? null,
+      p.tanggal_selesai_kontrak ?? null,
+      p.ppk_nama ?? null,
+      p.ppk_nip ?? null,
+      p.pptk_nama ?? null,
+      p.pptk_nip ?? null,
+      p.keterangan ?? null,
+      p.status_kegiatan ?? 'draft',
+      p.persentase_fisik ?? 0,
+      JSON.stringify(p.raw ?? {}),
+      createdBy,
+      Number(userSotkId)
+    ];
+
+    const insertQuery = `
+      INSERT INTO kegiatan (
+        sipd_dpa_id,
+        kategori,
+        kode_sub_kegiatan,
+        kode_rekening,
+        nama_kegiatan,
+        sub_kegiatan,
+        pekerjaan,
+        penyedia_jasa,
+        pagu_anggaran,
+        nilai_kontrak,
+        nilai_addendum,
+        tahun_anggaran,
+        sumber_dana,
+        lokasi,
+        nomor_kontrak,
+        waktu_pelaksanaan,
+        tanggal_kontrak,
+        tanggal_selesai_kontrak,
+        ppk_nama,
+        ppk_nip,
+        pptk_nama,
+        pptk_nip,
+        keterangan,
+        status_kegiatan,
+        persentase_fisik,
+        extra_data,
+        created_by,
+        sotk_id,
+        created_at,
+        updated_at,
+        "createdAt",
+        "updatedAt"
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+        $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
+        $21, $22, $23, $24, $25, $26::jsonb, $27, $28,
+        NOW(), NOW(), NOW(), NOW()
+      )
+      RETURNING id;
+    `;
+
+    const inserted = await pool.query(insertQuery, values);
+    const newId = inserted.rows[0]?.id;
+
+    const fullRes = await pool.query(`${BASE_SELECT_QUERY} WHERE k.id = $1`, [newId]);
+    const formatted = typeof formatRowOutput === 'function' ? formatRowOutput(fullRes.rows[0]) : fullRes.rows[0];
+
+    return res.status(201).json({
       success: true,
-      message: 'Data kegiatan berhasil diperbarui!',
-      data: formatRowOutput(fullRes.rows[0])
+      message: 'Data kegiatan berhasil ditambahkan!',
+      id: newId,
+      data: formatted
     });
   } catch (err) {
-    console.error('[Oultra29] ERROR SQL UPDATE KEGIATAN:', err.message);
+    console.error('[Oultra29] ERROR SQL INSERT KEGIATAN:', err.message);
     return res.status(500).json({
       success: false,
-      message: 'Gagal memperbarui data kegiatan: ' + err.message
+      message: 'Gagal menambahkan data kegiatan: ' + err.message
     });
   }
 };
@@ -788,12 +815,12 @@ const getKegiatan = async (req, res) => {
     if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
       const parsedSotkId = Number(userSotkId);
       params.push(Number.isFinite(parsedSotkId) ? parsedSotkId : userSotkId);
-      conditions.push(`k.sotk_id = ${params.length}`);
+      conditions.push(`k.sotk_id = $${params.length}`);
     }
 
     if (req.query?.kategori && String(req.query.kategori).trim() !== '') {
       params.push(String(req.query.kategori).trim().toLowerCase());
-      conditions.push(`LOWER(COALESCE(k.kategori, '')) = ${params.length}`);
+      conditions.push(`LOWER(COALESCE(k.kategori, '')) = $${params.length}`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -844,7 +871,7 @@ const getKegiatanById = async (req, res) => {
     if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
       const parsedSotkId = Number(userSotkId);
       params.push(Number.isFinite(parsedSotkId) ? parsedSotkId : userSotkId);
-      sotkFilterSql = ` AND k.sotk_id = ${params.length}`;
+      sotkFilterSql = ` AND k.sotk_id = $${params.length}`;
     }
 
     const sql = `
@@ -923,7 +950,7 @@ const updateKegiatan = async (req, res) => {
     for (const field of allowedFields) {
       if (Object.prototype.hasOwnProperty.call(body, field) && body[field] !== undefined) {
         params.push(body[field]);
-        setClauses.push(`${field} = ${params.length}`);
+        setClauses.push(`${field} = $${params.length}`);
       }
     }
 
@@ -936,7 +963,7 @@ const updateKegiatan = async (req, res) => {
     if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
       const parsedSotkId = Number(userSotkId);
       params.push(Number.isFinite(parsedSotkId) ? parsedSotkId : userSotkId);
-      sotkCondition = ` AND sotk_id = ${params.length}`;
+      sotkCondition = ` AND sotk_id = $${params.length}`;
     }
 
     const sql = `
