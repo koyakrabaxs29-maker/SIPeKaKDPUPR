@@ -273,6 +273,45 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+
+// [Oultra29] GET: Ambil detail pembayaran berdasarkan ID dengan isolasi sotk_id
+router.get('/:id', async (req, res) => {
+  try {
+    const idNum = Number(req.params.id);
+    if (!Number.isInteger(idNum) || idNum <= 0) {
+      return res.status(400).json({ success: false, developer: 'Oultra29', message: 'ID pembayaran tidak valid' });
+    }
+
+    const record = await prisma.pembayaran.findUnique({
+      where: { id: idNum },
+      include: {
+        kegiatan: true,
+      },
+    });
+
+    if (!record) {
+      return res.status(404).json({ success: false, developer: 'Oultra29', message: 'Data pembayaran tidak ditemukan' });
+    }
+
+    const isSuper = ['SUPER_ADMIN', 'ADMIN'].includes(String(req.user?.role || '').toUpperCase());
+    const actorSotkId = Number(req.user?.sotk_id ?? req.user?.sotkId ?? 0);
+    let recordSotkId = Number(record.sotk_id ?? record.sotkId ?? record.kegiatan?.sotk_id ?? record.kegiatan?.sotkId ?? 0);
+    if (!recordSotkId && record.kegiatan_id) {
+      const kegRow = await prisma.kegiatan.findUnique({ where: { id: Number(record.kegiatan_id) } });
+      recordSotkId = Number(kegRow?.sotk_id ?? kegRow?.sotkId ?? 0);
+    }
+
+    if (!isSuper && actorSotkId > 0 && recordSotkId !== actorSotkId) {
+      return res.status(404).json({ success: false, developer: 'Oultra29', message: 'Data pembayaran tidak ditemukan' });
+    }
+
+    return res.json({ success: true, developer: 'Oultra29', data: record });
+  } catch (err) {
+    console.error('[Oultra29] Get Pembayaran Detail Error:', err);
+    return res.status(500).json({ success: false, developer: 'Oultra29', message: err.message });
+  }
+});
+
 module.exports = router;
 
 
