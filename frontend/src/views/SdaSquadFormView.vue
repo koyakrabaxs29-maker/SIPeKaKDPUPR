@@ -6,6 +6,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { SOTK_LIST, resolveSotkId, resolveSotkLabel } from "../utils/sotkHelper";
 
 const router = useRouter();
 const route = useRoute();
@@ -19,17 +20,56 @@ const errorMessage = ref("");
 const showPassword = ref(false);
 const successMessage = ref("");
 
+const currentUser = computed(() => {
+  try {
+    return JSON.parse(localStorage.getItem("user") || localStorage.getItem("auth_user") || "{}") || {};
+  } catch {
+    return {};
+  }
+});
+
+const actorRoleKey = computed(() => {
+  const rawRole = String(currentUser.value?.role || currentUser.value?.role_key || "").toUpperCase();
+  if (rawRole === "SUPER_ADMIN") return "SUPER_ADMIN";
+  if (rawRole === "ADMIN_BIDANG") return "ADMIN_BIDANG";
+  const text = String(currentUser.value?.jabatan_kegiatan || currentUser.value?.jabatan_struktural || "").toLowerCase();
+  if (/super\s*admin|admin\s*(utama|sistem|aplikasi)|administrator(\s*sistem)?/.test(text)) return "SUPER_ADMIN";
+  if (/admin\s*bidang|admin\s*sotk/.test(text)) return "ADMIN_BIDANG";
+  return rawRole || "ADMIN_BIDANG";
+});
+
+const isSuperAdmin = computed(() => actorRoleKey.value === "SUPER_ADMIN");
+const actorSotkId = computed(() => resolveSotkId(currentUser.value));
+
 const form = reactive({
   nama_lengkap: "",
   nip: "",
+  role_key: "STAF_KEUANGAN",
+  sotk_id: 11,
   jabatan_struktural: "",
   jabatan_kegiatan: "",
   no_handphone: "",
   password: "",
 });
 
+const roleChoices = computed(() => {
+  if (isSuperAdmin.value) {
+    return [
+      { key: "ADMIN_BIDANG", label: "Admin Bidang", defaultJabatan: "Admin Bidang" },
+      { key: "PA", label: "Pengguna Anggaran (PA)", defaultJabatan: "Pengguna Anggaran (PA)" },
+    ];
+  }
+  return [
+    { key: "KPA", label: "Kuasa Pengguna Anggaran (KPA)", defaultJabatan: "Kuasa Pengguna Anggaran (KPA)" },
+    { key: "PPK", label: "Pejabat Pembuat Komitmen (PPK)", defaultJabatan: "Pejabat Pembuat Komitmen (PPK)" },
+    { key: "PPTK", label: "Pejabat Pelaksana Teknis Kegiatan (PPTK)", defaultJabatan: "Pejabat Pelaksana Teknis Kegiatan (PPTK)" },
+    { key: "STAF_KEUANGAN", label: "Staf Keuangan Bidang", defaultJabatan: "Staf Keuangan Bidang" },
+  ];
+});
+
 const jabatanStrukturalOptions = [
   "Kepala Bidang DPUPR",
+  "Sekretaris DPUPR",
   "Pejabat Fungsional Teknik Pengairan Ahli Muda",
   "Pejabat Fungsional Teknik Pengairan Ahli Pertama",
   "Penelaah Teknis Kebijakan",
@@ -37,19 +77,24 @@ const jabatanStrukturalOptions = [
   "Staf Teknis / Administrasi",
 ];
 
-const jabatanKegiatanOptions = [
-  "Kuasa Pengguna Anggaran (KPA)",
-  "Pejabat Pembuat Komitmen (PPK)",
-  "Pejabat Pelaksana Teknis Kegiatan (PPTK)",
-  "Direksi Lapangan / Pengawas",
-  "Tim Teknis / Pemeriksa Hasil Pekerjaan",
-  "Staf Administrasi Keuangan",
-  "Staf / Anggota",
-];
+const syncRoleDefaults = () => {
+  const choices = roleChoices.value;
+  if (!choices.some((c) => c.key === form.role_key) && choices.length > 0) {
+    form.role_key = choices[0].key;
+  }
+  const chosen = choices.find((c) => c.key === form.role_key);
+  if (chosen && !form.jabatan_kegiatan) {
+    form.jabatan_kegiatan = chosen.defaultJabatan;
+  }
+  if (!isSuperAdmin.value) {
+    form.sotk_id = actorSotkId.value;
+  }
+};
 
 const populateForm = (data = {}) => {
   form.nama_lengkap = data.nama_lengkap || "";
   form.nip = data.nip || "";
+  form.sotk_id = isSuperAdmin.value ? resolveSotkId(data) : actorSotkId.value;
   form.jabatan_struktural = data.jabatan_struktural || "";
   form.jabatan_kegiatan = data.jabatan_kegiatan || "";
   form.no_handphone = data.no_handphone || "";
@@ -58,13 +103,15 @@ const populateForm = (data = {}) => {
 
 const fetchPersonilDetail = async () => {
   if (!isEditMode.value) return;
-
   try {
     loadingData.value = true;
     errorMessage.value = "";
 
     const resDetail = await fetch(`/api/squad/${squadId.value}`, {
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+      },
     });
 
     if (resDetail.ok) {
@@ -73,29 +120,32 @@ const fetchPersonilDetail = async () => {
         populateForm(result.data);
         return;
       }
+      if (result.status === "success" && result.data) {
+        populateForm(result.data);
+        return;
+      }
     }
 
-    // Fallback jika endpoint backend hanya menyediakan GET /api/squad
     const resList = await fetch("/api/squad", {
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+      },
     });
     const listResult = await resList.json();
-    if (listResult.success && Array.isArray(listResult.data)) {
-      const found = listResult.data.find(
-        (item) => String(item.id) === String(squadId.value),
-      );
+    if ((listResult.success || listResult.status === "success") && Array.isArray(listResult.data)) {
+      const found = listResult.data.find((item) => String(item.id) === String(squadId.value));
       if (found) {
         populateForm(found);
       } else {
-        errorMessage.value = "Data personil SDA Squad tidak ditemukan.";
+        errorMessage.value = "Data personil / akun tidak ditemukan.";
       }
     } else {
-      errorMessage.value =
-        listResult.message || "Gagal memuat detail personil.";
+      errorMessage.value = listResult.message || "Gagal memuat detail personil / akun.";
     }
   } catch (err) {
     console.error("[Oultra29] Fetch Detail Squad Error:", err);
-    errorMessage.value = "Terjadi kesalahan koneksi saat memuat data personil.";
+    errorMessage.value = "Terjadi kesalahan koneksi saat memuat data.";
   } finally {
     loadingData.value = false;
   }
@@ -105,60 +155,55 @@ const handleSubmit = async () => {
   errorMessage.value = "";
   successMessage.value = "";
 
-  if (!form.nama_lengkap.trim()) {
-    errorMessage.value = "Nama lengkap personil wajib diisi.";
+  if (!form.nama_lengkap.trim() || !form.nip.trim() || !form.jabatan_struktural.trim()) {
+    errorMessage.value = "Nama lengkap, NIP, dan jabatan struktural wajib diisi.";
     return;
   }
 
-  if (!form.nip.trim()) {
-    errorMessage.value = "NIP personil wajib diisi.";
+  if (!isEditMode.value && form.password.trim().length < 8) {
+    errorMessage.value = "Password awal minimal 8 karakter.";
     return;
   }
 
-  if (!isEditMode.value && !form.password.trim()) {
-    errorMessage.value = "Password akun login wajib diisi.";
-    return;
-  }
+  const finalSotkId = isSuperAdmin.value ? Number(form.sotk_id) : actorSotkId.value;
+  const chosenRoleObj = roleChoices.value.find((c) => c.key === form.role_key);
+  const finalJabatanKegiatan = form.jabatan_kegiatan.trim() || chosenRoleObj?.defaultJabatan || "Staf Keuangan Bidang";
 
   const payload = {
     nama_lengkap: form.nama_lengkap.trim(),
     nip: form.nip.trim(),
+    role: form.role_key,
+    sotk_id: finalSotkId,
     jabatan_struktural: form.jabatan_struktural.trim(),
-    jabatan_kegiatan: form.jabatan_kegiatan.trim() || "Staf / Anggota",
+    jabatan_kegiatan: finalJabatanKegiatan,
     no_handphone: form.no_handphone.trim(),
     ...(form.password.trim() ? { password: form.password.trim() } : {}),
   };
 
   try {
     submitting.value = true;
-    const url = isEditMode.value ? `/api/squad/${squadId.value}` : "/api/squad";
+    const url = isEditMode.value ? `/api/squad/${squadId.value}` : "/api/auth/register";
     const method = isEditMode.value ? "PUT" : "POST";
 
     const response = await fetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",
-        "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
       },
       body: JSON.stringify(payload),
     });
 
-    const result = await response.json();
-
-    if (result.success) {
-      successMessage.value = isEditMode.value
-        ? `Data personil "${payload.nama_lengkap}" berhasil diperbarui.`
-        : `Personil "${payload.nama_lengkap}" berhasil ditambahkan ke SDA Squad.`;
-
-      setTimeout(() => {
-        router.push("/squad");
-      }, 600);
+    const result = await response.json().catch(() => ({}));
+    if (response.ok && (result.success || result.status === "success")) {
+      successMessage.value = result.message || "Data akun berhasil disimpan.";
+      setTimeout(() => router.push("/squad"), 600);
     } else {
-      errorMessage.value =
-        result.message || "Gagal menyimpan data personil SDA Squad.";
+      errorMessage.value = result.message || `Gagal menyimpan akun (HTTP ${response.status}).`;
     }
   } catch (err) {
-    console.error("[Oultra29] Save Squad Error:", err);
+    console.error("[Oultra29] Submit Squad Account Error:", err);
     errorMessage.value = "Terjadi kesalahan koneksi ke server.";
   } finally {
     submitting.value = false;
@@ -166,6 +211,7 @@ const handleSubmit = async () => {
 };
 
 onMounted(() => {
+  syncRoleDefaults();
   fetchPersonilDetail();
 });
 </script>
@@ -333,6 +379,43 @@ onMounted(() => {
                 class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-sky-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300 text-slate-900"
               />
             </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Peran Akun
+              </label>
+              <select
+                v-model="form.role_key"
+                @change="syncRoleDefaults"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
+              >
+                <option v-for="rc in roleChoices" :key="rc.key" :value="rc.key">
+                  {{ rc.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Bidang / SOTK
+              </label>
+              <select
+                v-if="isSuperAdmin"
+                v-model.number="form.sotk_id"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
+              >
+                <option v-for="s in SOTK_LIST" :key="s.id" :value="s.id">
+                  #{{ s.id }} - {{ s.nama }}
+                </option>
+              </select>
+              <input
+                v-else
+                type="text"
+                readonly
+                :value="resolveSotkLabel({ sotk_id: actorSotkId })"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-bold text-slate-700 cursor-not-allowed"
+              />
+            </div>
+
 
             <!-- No Handphone -->
             <div class="space-y-1.5">

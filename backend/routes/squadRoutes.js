@@ -1,3 +1,17 @@
+
+// [Oultra29] enforceSquadSotkIsolation: paksa sotk_id sesuai aktor bila bukan SUPER_ADMIN / PA
+function applySotkScope(req, targetFilter = {}) {
+  const actor = req.user || {};
+  const roleUpper = String(actor.role || actor.role_key || "").trim().toUpperCase();
+  const isPrivileged = roleUpper === "SUPER_ADMIN" || roleUpper === "PA";
+  if (!isPrivileged) {
+    const actorSotkId = actor.sotk_id ?? actor.sotkId ?? null;
+    targetFilter.sotk_id = actorSotkId;
+    if (req.query) req.query.sotk_id = actorSotkId != null ? String(actorSotkId) : "";
+  }
+  return targetFilter;
+}
+
 /**
 - SDA Squad Routes - SIPeKaK SDA DPUPR Karimun
 - Pengurutan Otomatis:

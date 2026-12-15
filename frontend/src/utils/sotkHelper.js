@@ -2,36 +2,42 @@
 
 export const SOTK_LIST = [
   {
+    id: 1,
     code: "SEKRETARIAT",
     nama: "Sekretariat",
     singkatan: "Sekretariat",
     aliases: ["sekretariat", "sek", "umum dan kepegawaian", "keuangan dan aset"]
   },
   {
+    id: 2,
     code: "BINA_MARGA",
     nama: "Bidang Bina Marga",
     singkatan: "Bina Marga",
     aliases: ["bina marga", "jalan dan jembatan", "bm"]
   },
   {
+    id: 3,
     code: "BINA_KONSTRUKSI",
     nama: "Bidang Bina Konstruksi",
     singkatan: "Bina Konstruksi",
     aliases: ["bina konstruksi", "jasa konstruksi", "bk"]
   },
   {
+    id: 4,
     code: "CIPTA_KARYA",
     nama: "Bidang Cipta Karya",
     singkatan: "Cipta Karya",
     aliases: ["cipta karya", "bangunan gedung", "ck"]
   },
   {
-    code: "SUMBER_DAYA_AIR",
+    id: 11,
+    code: "SDA",
     nama: "Bidang Sumber Daya Air",
     singkatan: "Sumber Daya Air",
     aliases: ["sumber daya air", "sda", "irigasi", "sungai"]
   },
   {
+    id: 6,
     code: "TATA_RUANG",
     nama: "Bidang Tata Ruang",
     singkatan: "Tata Ruang",
@@ -39,20 +45,15 @@ export const SOTK_LIST = [
   }
 ];
 
-const SOTK_BY_ID = new Map([
-  [1, SOTK_LIST[0]],
-  [2, SOTK_LIST[1]],
-  [3, SOTK_LIST[2]],
-  [4, SOTK_LIST[3]],
-  [5, SOTK_LIST[4]],
-  [6, SOTK_LIST[5]]
-]);
+const SOTK_BY_ID = new Map(SOTK_LIST.map((item) => [item.id, item]));
+SOTK_BY_ID.set(5, SOTK_LIST[4]); // Kompatibilitas fallback lama jika ada referensi id 5
 
 const SOTK_BY_CODE = new Map(SOTK_LIST.map((item) => [item.code, item]));
+SOTK_BY_CODE.set("SUMBER_DAYA_AIR", SOTK_LIST[4]);
 
 export function resolveSotkItem(entity = {}) {
   if (!entity || typeof entity !== "object") {
-    return SOTK_LIST[4]; // Fallback Oultra29: Bidang Sumber Daya Air
+    return SOTK_LIST[4]; // Fallback Oultra29: Bidang Sumber Daya Air (ID 11)
   }
 
   const rawCode = String(entity.sotk_kode || entity.kode_sotk || entity.sotk_code || "")
@@ -91,7 +92,16 @@ export function resolveSotkItem(entity = {}) {
     }
   }
 
-  return SOTK_LIST[4]; // Fallback Oultra29: Bidang Sumber Daya Air
+  return SOTK_LIST[4];
+}
+
+export function resolveSotkId(entity = {}) {
+  const numericId = Number(entity?.sotk_id ?? entity?.sotkId ?? entity?.sotk?.id);
+  if (Number.isInteger(numericId) && numericId > 0) {
+    return numericId;
+  }
+  const item = resolveSotkItem(entity);
+  return item?.id ?? 11;
 }
 
 export function resolveSotkLabel(entity = {}) {

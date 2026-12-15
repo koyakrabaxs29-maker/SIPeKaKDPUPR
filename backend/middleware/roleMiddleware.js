@@ -1,45 +1,75 @@
 /**
- * Middleware Pembatasan Hak Akses Berbasis Peran (RBAC) - SIPeKaK SDA DPUPR Karimun
+ * Middleware RBAC & Isolasi SOTK - SIPeKaK DPUPR Kabupaten Karimun
  * Developer ID / Signature: Oultra29
  */
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
-const resolveUserTier = (user = {}) => {
-  const jabKeg = String(user.jabatan_kegiatan || user.role || '').toLowerCase();
-  const jabStruk = String(user.jabatan_struktural || '').toLowerCase();
-  const nip = String(user.nip || '').trim();
-
-  // [Oultra29] Deteksi Kepala Dinas / Pengguna Anggaran (PA)
-  const isKepalaDinasAtauPa =
-    /kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabKeg) ||
-    /kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabStruk);
-
-  // Oultra29 — Izinkan peran SOTK & personil DPUPR
-  // Tier 1: Administrator Sistem, Kepala Bidang, Kepala Dinas / PA, atau Kuasa Pengguna Anggaran (KPA)
-  const superAdminNips = String(process.env.SUPERADMIN_NIPS || '')
+const getSuperAdminNips = () =>
+  String(process.env.SUPERADMIN_NIPS || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
 
+const getPaNips = () =>
+  String(process.env.PA_NIPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const normalizeRoleKey = (user = {}) => {
+  const nip = String(user.nip || '').trim();
+  const rawRole = String(user.role || '').trim().toLowerCase();
+  const jabKeg = String(user.jabatan_kegiatan || '').trim().toLowerCase();
+  const jabStruk = String(user.jabatan_struktural || '').trim().toLowerCase();
+  const combined = `${rawRole} ${jabKeg} ${jabStruk}`;
+
   if (
-    superAdminNips.includes(nip) ||
-    isKepalaDinasAtauPa ||
-    /admin|administrator|(kepala|ka\.?)\s*bidang|\bkabid\b|kuasa\s*pengguna\s*anggaran|\bkpa\b/.test(jabKeg) ||
-    /(kepala|ka\.?)\s*bidang|\bkabid\b/.test(jabStruk)
+    getSuperAdminNips().includes(nip) ||
+    /\bsuper[\s_-]*admin\b|admin\s*(utama|sistem|aplikasi)|administrator(\s*sistem)?/.test(combined)
   ) {
+    return 'SUPER_ADMIN';
+  }
+
+  if (
+    getPaNips().includes(nip) ||
+    /\bpa\b|pengguna\s*anggaran|kepala\s*dinas|\bkadis\b/.test(combined)
+  ) {
+    return 'PA';
+  }
+
+  if (/admin[\s_-]*bidang|admin\s*sotk|operator\s*bidang\s*admin/.test(combined)) {
+    return 'ADMIN_BIDANG';
+  }
+
+  if (/\bkpa\b|kuasa\s*pengguna\s*anggaran|(kepala|ka\.?)\s*bidang|\bkabid\b/.test(combined)) {
+    return 'KPA';
+  }
+
+  if (/pejabat\s*pembuat\s*komitmen|\bppk\b/.test(combined)) {
+    return 'PPK';
+  }
+
+  if (/pejabat\s*pelaksana\s*teknis|\bpptk\b/.test(combined)) {
+    return 'PPTK';
+  }
+
+  if (/staf\s*keuangan|bendahara|penatausahaan\s*keuangan|administrasi\s*keuangan/.test(combined)) {
+    return 'STAF_KEUANGAN';
+  }
+
+  return 'STAF_BIDANG';
+};
+
+// Memetakan peran detail ke tier legacy agar kompatibel dengan rute lama [Oultra29]
+const resolveUserTier = (user = {}) => {
+  const roleKey = normalizeRoleKey(user);
+  if (roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_BIDANG' || roleKey === 'KPA') {
     return 'ADMIN_KPA';
   }
-
-  // Tier 2: PPK, PPTK, Bendahara, PPK Keuangan, Tim Teknis, Administrasi Keuangan
-  if (
-    /pejabat\s*pembuat\s*komitmen|\bppk\b|pejabat\s*pelaksana\s*teknis|\bpptk\b|pengelola|sekretaris|kepala\s*sub\s*bagian|\bkasubbag\b|bendahara|penatausahaan\s*keuangan|tim\s*teknis|pemeriksa\s*hasil|administrasi\s*keuangan/.test(jabKeg) ||
-    /pejabat\s*fungsional/.test(jabStruk)
-  ) {
+  if (roleKey === 'PA' || roleKey === 'PPK' || roleKey === 'PPTK' || roleKey === 'STAF_KEUANGAN') {
     return 'PEJABAT_TEKNIS_KEUANGAN';
   }
-
-  // Tier 3: Direksi Lapangan / Pengawas & Staf Umum
   return 'PENGAWAS_STAF';
 };
 
@@ -55,13 +85,13 @@ const evaluateAccess = (writeOnly, allowedTiers) => {
     try {
       let currentUser = req.user || {};
 
-      // Ambil profil jabatan terkini dari DB jika belum lengkap di payload JWT
-      if (currentUser.id && (!currentUser.jabatan_kegiatan && !currentUser.jabatan_struktural)) {
+      if (currentUser.id && (!currentUser.jabatan_kegiatan && !currentUser.jabatan_struktural && !currentUser.role)) {
         const dbUser = await prisma.user.findUnique({
           where: { id: Number(currentUser.id) },
           select: {
             id: true,
             nip: true,
+            sotk_id: true,
             jabatan_kegiatan: true,
             jabatan_struktural: true,
           },
@@ -71,13 +101,15 @@ const evaluateAccess = (writeOnly, allowedTiers) => {
         }
       }
 
+      const roleKey = normalizeRoleKey(currentUser);
       const tier = resolveUserTier(currentUser);
+      req.userRoleKey = roleKey;
       req.userTier = tier;
 
-      if (!allowedTiers.includes(tier)) {
+      if (!allowedTiers.includes(tier) && !allowedTiers.includes(roleKey)) {
         return res.status(403).json({
           success: false,
-          message: `Akses ditolak (RBAC). Peran Anda (${currentUser.jabatan_kegiatan || tier}) tidak memiliki otorisasi pada modul ini.`,
+          message: `Akses ditolak (RBAC). Peran Anda (${roleKey}) tidak memiliki otorisasi pada modul ini.`,
         });
       }
 
@@ -92,13 +124,11 @@ const evaluateAccess = (writeOnly, allowedTiers) => {
   };
 };
 
-// Membatasi operasi tulis (POST, PUT, PATCH, DELETE)
 const authorizeWriteTiers = (...allowedTiers) => evaluateAccess(true, allowedTiers);
-
-// Membatasi seluruh operasi (GET, POST, PUT, PATCH, DELETE) untuk modul sensitif
 const authorizeTiers = (...allowedTiers) => evaluateAccess(false, allowedTiers);
 
 module.exports = {
+  normalizeRoleKey,
   resolveUserTier,
   authorizeWriteTiers,
   authorizeTiers,

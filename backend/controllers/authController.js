@@ -18,7 +18,7 @@ const {
   clearFailedLogin,
   revokeToken,
 } = require('../utils/sessionSecurity');
-const { resolveUserTier } = require('../middleware/roleMiddleware');
+const { normalizeRoleKey, resolveUserTier } = require('../middleware/roleMiddleware'); // [Oultra29]
 const {
   isMfaRequiredForTier,
   createMfaChallenge,
@@ -28,7 +28,13 @@ const {
 const prisma = new PrismaClient();
 const { JWT_SECRET } = require('../config/jwtConfig');
 
+
+
+
+
+
 const formatUserResponse = (user) => {
+  const role_key = normalizeRoleKey(user);
   const role_tier = resolveUserTier(user);
   return {
     id: user.id,
@@ -39,7 +45,8 @@ const formatUserResponse = (user) => {
     jabatan_struktural: user.jabatan_struktural || '',
     jabatan_kegiatan: user.jabatan_kegiatan || '',
     sotk_id: user.sotk_id ?? null,
-    role: user.jabatan_kegiatan || 'admin',
+    role: role_key,
+    role_key,
     role_tier,
     photo: user.photo || '',
   };
@@ -203,7 +210,9 @@ const verifyOtp = async (req, res) => {
   }
 };
 
-// Fungsi Registrasi User Baru
+// Fungsi Registrasi Akun (SuperAdmin -> PA / Admin Bidang; Admin Bidang -> KPA, PPK, PPTK, Staf Keuangan Bidang) [Oultra29]
+const INTERNAL_BIDANG_ROLES = new Set(['KPA', 'PPK', 'PPTK', 'STAF_KEUANGAN']);
+
 const register = async (req, res) => {
   try {
     const {
@@ -224,42 +233,140 @@ const register = async (req, res) => {
       });
     }
 
+    if (String(password).length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password minimal 8 karakter.',
+      });
+    }
+
+    const actor = req.user || {};
+    const actorRole = normalizeRoleKey(actor);
+    const actorSotkId =
+      Number.isInteger(Number(actor.sotk_id)) && Number(actor.sotk_id) > 0
+        ? Number(actor.sotk_id)
+        : null;
+
+    if (actorRole !== 'SUPER_ADMIN' && actorRole !== 'ADMIN_BIDANG') {
+      return res.status(403).json({
+        success: false,
+        message: 'Hanya SuperAdmin atau Admin Bidang yang berwenang membuat akun baru.',
+      });
+    }
+
+    const rawRequestedRole = String(role || jabatan_kegiatan || '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+    let targetRoleKey = '';
+
+    if (actorRole === 'SUPER_ADMIN') {
+      if (rawRequestedRole === 'PA') {
+        targetRoleKey = 'PA';
+      } else if (rawRequestedRole === 'ADMIN_BIDANG' || /admin\s*bidang/i.test(String(jabatan_kegiatan || role || ''))) {
+        targetRoleKey = 'ADMIN_BIDANG';
+      } else if (INTERNAL_BIDANG_ROLES.has(rawRequestedRole)) {
+        targetRoleKey = rawRequestedRole;
+      } else {
+        targetRoleKey = 'ADMIN_BIDANG';
+      }
+    } else {
+      // Admin Bidang hanya dapat membuat akun internal bidang: KPA, PPK, PPTK, atau Staf Keuangan Bidang [Oultra29]
+      if (!actorSotkId) {
+        return res.status(403).json({
+          success: false,
+          message: 'Akun Admin Bidang belum memiliki bidang (sotk_id) yang valid.',
+        });
+      }
+      if (!INTERNAL_BIDANG_ROLES.has(rawRequestedRole)) {
+        return res.status(403).json({
+          success: false,
+          message: 'Admin Bidang hanya dapat membuat akun KPA, PPK, PPTK, atau Staf Keuangan Bidang.',
+        });
+      }
+      targetRoleKey = rawRequestedRole;
+    }
+
+    const rawSotkId = req.body?.sotk_id ?? req.body?.sotkId ?? req.body?.sotk?.id ?? null;
+    const parsedRequestedSotkId = Number(rawSotkId);
+    const cleanRequestedSotkId =
+      Number.isInteger(parsedRequestedSotkId) && parsedRequestedSotkId > 0
+        ? parsedRequestedSotkId
+        : null;
+
+    let finalSotkId = null;
+    if (targetRoleKey === 'PA') {
+      finalSotkId = cleanRequestedSotkId;
+    } else if (actorRole === 'ADMIN_BIDANG') {
+      if (cleanRequestedSotkId && cleanRequestedSotkId !== actorSotkId) {
+        return res.status(403).json({
+          success: false,
+          message: 'Admin Bidang hanya dapat membuat akun pada bidangnya sendiri.',
+        });
+      }
+      finalSotkId = actorSotkId;
+    } else {
+      finalSotkId = cleanRequestedSotkId;
+      if (!finalSotkId) {
+        return res.status(400).json({
+          success: false,
+          message: 'Bidang (sotk_id) wajib dipilih untuk akun Bidang.',
+        });
+      }
+    }
+
+    let sotkRecord = null;
+    if (finalSotkId) {
+      sotkRecord = await prisma.sotk.findUnique({ where: { id: finalSotkId } });
+      if (!sotkRecord) {
+        return res.status(404).json({
+          success: false,
+          message: 'Data bidang (SOTK) tidak ditemukan.',
+        });
+      }
+    }
+
     const cleanNip = String(nip).trim();
     const userExist = await prisma.user.findUnique({
       where: { nip: cleanNip },
     });
 
     if (userExist) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
         message: 'NIP sudah terdaftar.',
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-    // [Oultra29] Normalisasi sotk_id agar akun bidang/admin terikat ke SOTK yang valid
-    const rawSotkId = req.body?.sotk_id ?? req.body?.sotkId ?? req.body?.sotk?.id ?? null;
-    const parsedSotkId = Number(rawSotkId);
-    const normalizedSotkId = Number.isInteger(parsedSotkId) && parsedSotkId > 0 ? parsedSotkId : null;
+    const roleLabelMap = {
+      PA: 'Pengguna Anggaran (PA)',
+      ADMIN_BIDANG: 'Admin Bidang',
+      KPA: 'Kuasa Pengguna Anggaran (KPA)',
+      PPK: 'Pejabat Pembuat Komitmen (PPK)',
+      PPTK: 'Pejabat Pelaksana Teknis Kegiatan (PPTK)',
+      STAF_KEUANGAN: 'Staf Keuangan Bidang',
+    };
 
+    const hashedPassword = await bcrypt.hash(String(password), 10);
     const created = await prisma.user.create({
       data: {
         nama_lengkap: String(nama_lengkap).trim(),
         nip: cleanNip,
         no_handphone: whatsapp || no_handphone || '',
-        jabatan_struktural: jabatan_struktural || null,
-        jabatan_kegiatan: jabatan_kegiatan || role || 'Administrator Sistem',
+        jabatan_struktural: jabatan_struktural ? String(jabatan_struktural).trim() : null,
+        jabatan_kegiatan: jabatan_kegiatan ? String(jabatan_kegiatan).trim() : roleLabelMap[targetRoleKey],
         password: hashedPassword,
-        ...(normalizedSotkId !== null ? { sotk_id: normalizedSotkId } : {}),
+        ...(finalSotkId ? { sotk_id: finalSotkId } : {}),
       },
     });
 
-    console.log('[Oultra29] Berhasil mendaftarkan user baru ID:', created.id);
+    console.log(`[Oultra29] Akun ${targetRoleKey} dibuat (ID ${created.id}, SOTK ${finalSotkId || 'ALL'})`);
 
     return res.status(201).json({
       success: true,
-      message: 'Registrasi berhasil!',
-      data: formatUserResponse(created),
+      message: 'Akun berhasil dibuat!',
+      data: {
+        ...formatUserResponse(created),
+        sotk_nama: sotkRecord?.nama || null,
+        sotk_kode: sotkRecord?.kode || null,
+      },
     });
   } catch (err) {
     console.error('[Oultra29] ERROR REGISTER:', err.message);

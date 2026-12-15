@@ -1,3 +1,17 @@
+
+// [Oultra29] enforceSquadSotkIsolation: paksa sotk_id sesuai aktor bila bukan SUPER_ADMIN / PA
+function applySotkScope(req, targetFilter = {}) {
+  const actor = req.user || {};
+  const roleUpper = String(actor.role || actor.role_key || "").trim().toUpperCase();
+  const isPrivileged = roleUpper === "SUPER_ADMIN" || roleUpper === "PA";
+  if (!isPrivileged) {
+    const actorSotkId = actor.sotk_id ?? actor.sotkId ?? null;
+    targetFilter.sotk_id = actorSotkId;
+    if (req.query) req.query.sotk_id = actorSotkId != null ? String(actorSotkId) : "";
+  }
+  return targetFilter;
+}
+
 /**
  * SIPeKaK Bidang SDA - User & SDA Squad Controller
  * Developer ID: Oultra29
@@ -5,6 +19,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { PrismaClient } = require('@prisma/client');
+const { normalizeRoleKey } = require('../middleware/roleMiddleware');
 
 const db = new PrismaClient({
   datasourceUrl: process.env.DATABASE_URL,
@@ -66,18 +81,37 @@ const sortSdaSquad = (list = []) => {
   return [...kabid, ...top3Fungsional, ...kelompokAbjad];
 };
 
-// 1. Mendapatkan semua personil SDA Squad (dengan dukungan filter sotk_id & pencarian instan)
+// [Oultra29] Helper isolasi akses per peran & SOTK
+const getActorScopeOultra29 = (user = {}) => {
+  const roleKey = normalizeRoleKey(user);
+  const sotkId = normalizeSotkIdOultra29(user.sotk_id ?? user.sotkId);
+  return {
+    roleKey,
+    sotkId,
+    isCrossBidang: roleKey === 'SUPER_ADMIN' || roleKey === 'PA',
+    canManageAccounts: roleKey === 'SUPER_ADMIN' || roleKey === 'ADMIN_BIDANG',
+  };
+};
+
+// 1. Mendapatkan daftar akun/personil sesuai cakupan peran & SOTK [Oultra29]
 exports.getAllSquad = async (req, res) => {
   try {
     const { search, sotk_id, sotkId } = req.query;
-    const queryOptions = {
-      orderBy: { id: 'asc' },
-    };
-
+  applySotkScope(req, req.query);
+    const scope = getActorScopeOultra29(req.user || {});
+    const requestedSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
     const conditions = [];
-    const filterSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
-    if (filterSotkId !== null) {
-      conditions.push({ sotk_id: filterSotkId });
+
+    if (!scope.isCrossBidang) {
+      if (!scope.sotkId) {
+        return res.status(403).json({
+          status: 'fail',
+          message: 'Akun belum terikat pada bidang (SOTK)',
+        });
+      }
+      conditions.push({ sotk_id: scope.sotkId });
+    } else if (requestedSotkId !== null) {
+      conditions.push({ sotk_id: requestedSotkId });
     }
 
     if (search) {
@@ -91,11 +125,9 @@ exports.getAllSquad = async (req, res) => {
       });
     }
 
-    if (conditions.length === 1) {
-      queryOptions.where = conditions[0];
-    } else if (conditions.length > 1) {
-      queryOptions.where = { AND: conditions };
-    }
+    const queryOptions = { orderBy: { id: 'asc' } };
+    if (conditions.length === 1) queryOptions.where = conditions[0];
+    else if (conditions.length > 1) queryOptions.where = { AND: conditions };
 
     const rawList = await db.user.findMany(queryOptions);
     const squadList = sortSdaSquad(rawList).map(sanitizeUserRecord);
@@ -110,24 +142,24 @@ exports.getAllSquad = async (req, res) => {
     console.error('[Oultra29] Get All Squad Error:', err.message);
     res.status(500).json({
       status: 'error',
-      message: 'Gagal mengambil data SDA Squad',
+      message: 'Gagal mengambil data akun/personil',
     });
   }
 };
 
-// 2. Mendapatkan detail personil berdasarkan ID
+// 2. Detail akun/personil berdasarkan ID (cek batas SOTK) [Oultra29]
 exports.getSquadById = async (req, res) => {
   try {
-    const { id } = req.params;
     const personil = await db.user.findUnique({
-      where: { id: parseInt(id, 10) },
+      where: { id: parseInt(req.params.id, 10) },
     });
-
     if (!personil) {
-      return res.status(404).json({
-        status: 'fail',
-        message: 'Personil SDA Squad tidak ditemukan',
-      });
+      return res.status(404).json({ status: 'fail', message: 'Data akun tidak ditemukan' });
+    }
+
+    const scope = getActorScopeOultra29(req.user || {});
+    if (!scope.isCrossBidang && personil.sotk_id !== scope.sotkId) {
+      return res.status(403).json({ status: 'fail', message: 'Akses ditolak: data di luar bidang Anda' });
     }
 
     res.json({
@@ -137,16 +169,21 @@ exports.getSquadById = async (req, res) => {
     });
   } catch (err) {
     console.error('[Oultra29] Get Squad By ID Error:', err.message);
-    res.status(500).json({
-      status: 'error',
-      message: 'Gagal mengambil detail personil',
-    });
+    res.status(500).json({ status: 'error', message: 'Gagal mengambil detail akun' });
   }
 };
 
-// 3. Menambah personil baru SDA Squad (dengan hashing bcrypt, sandi acak jika kosong & ikatan sotk_id)
+// 3. Membuat akun/personil baru (SuperAdmin -> PA/Admin Bidang; Admin Bidang -> KPA/PPK/PPTK/Staf Keuangan) [Oultra29]
 exports.createSquad = async (req, res) => {
   try {
+    const scope = getActorScopeOultra29(req.user || {});
+    if (!scope.canManageAccounts) {
+      return res.status(403).json({
+        status: 'fail',
+        message: 'Hanya SuperAdmin atau Admin Bidang yang berwenang membuat akun',
+      });
+    }
+
     const {
       nama_lengkap,
       nip,
@@ -157,6 +194,7 @@ exports.createSquad = async (req, res) => {
       password,
       sotk_id,
       sotkId,
+      role,
     } = req.body;
 
     if (!nama_lengkap || !nip || !jabatan_struktural) {
@@ -166,9 +204,37 @@ exports.createSquad = async (req, res) => {
       });
     }
 
-    const resolvedSotkId =
-      normalizeSotkIdOultra29(sotk_id ?? sotkId) ??
-      normalizeSotkIdOultra29(req.user?.sotk_id ?? req.user?.sotkId);
+    const requestedSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
+    let resolvedSotkId = null;
+
+    if (scope.roleKey === 'ADMIN_BIDANG') {
+      if (!scope.sotkId) {
+        return res.status(403).json({ status: 'fail', message: 'Admin Bidang belum memiliki bidang (SOTK)' });
+      }
+      if (requestedSotkId && requestedSotkId !== scope.sotkId) {
+        return res.status(403).json({ status: 'fail', message: 'Admin Bidang hanya dapat membuat akun di bidangnya sendiri' });
+      }
+      const reqRole = String(role || jabatan_kegiatan || '').toUpperCase();
+      if (!/\bkpa\b|\bppk\b|\bpptk\b|keuangan|bendahara|staf/.test(reqRole)) {
+        return res.status(403).json({
+          status: 'fail',
+          message: 'Admin Bidang hanya dapat membuat akun KPA, PPK, PPTK, atau Staf Keuangan Bidang',
+        });
+      }
+      resolvedSotkId = scope.sotkId;
+    } else {
+      resolvedSotkId = requestedSotkId;
+      if (!resolvedSotkId && String(role || '').toUpperCase() !== 'PA') {
+        return res.status(400).json({ status: 'fail', message: 'Bidang (sotk_id) wajib dipilih' });
+      }
+    }
+
+    if (resolvedSotkId) {
+      const sotkExists = await db.sotk.findUnique({ where: { id: resolvedSotkId } });
+      if (!sotkExists) {
+        return res.status(404).json({ status: 'fail', message: 'Bidang (SOTK) tidak ditemukan' });
+      }
+    }
 
     const rawPassword =
       typeof password === 'string' && password.trim().length >= 8
@@ -181,16 +247,16 @@ exports.createSquad = async (req, res) => {
         nama_lengkap: String(nama_lengkap).trim(),
         nip: String(nip).trim(),
         jabatan_struktural: String(jabatan_struktural).trim(),
-        jabatan_kegiatan: jabatan_kegiatan || '-',
+        jabatan_kegiatan: jabatan_kegiatan || role || 'Staf Keuangan Bidang',
         no_handphone: no_handphone || no_hp || '-',
         password: hashedPassword,
-        ...(resolvedSotkId !== null ? { sotk_id: resolvedSotkId } : {}),
+        ...(resolvedSotkId ? { sotk_id: resolvedSotkId } : {}),
       },
     });
 
     res.status(201).json({
       status: 'success',
-      message: 'Personil SDA Squad berhasil ditambahkan',
+      message: 'Akun berhasil ditambahkan',
       developer: 'Oultra29',
       data: sanitizeUserRecord(newPersonil),
     });
@@ -198,15 +264,28 @@ exports.createSquad = async (req, res) => {
     console.error('[Oultra29] Create Squad Error:', err.message);
     res.status(500).json({
       status: 'error',
-      message: 'Gagal menambahkan personil baru (kemungkinan NIP sudah terdaftar)',
+      message: 'Gagal menambahkan akun baru (kemungkinan NIP sudah terdaftar)',
     });
   }
 };
 
-// 4. Memperbarui data personil
+// 4. Memperbarui data akun/personil (cek batas SOTK) [Oultra29]
 exports.updateSquad = async (req, res) => {
   try {
-    const { id } = req.params;
+    const numericId = parseInt(req.params.id, 10);
+    const existing = await db.user.findUnique({ where: { id: numericId } });
+    if (!existing) {
+      return res.status(404).json({ status: 'fail', message: 'Data akun tidak ditemukan' });
+    }
+
+    const scope = getActorScopeOultra29(req.user || {});
+    if (!scope.canManageAccounts) {
+      return res.status(403).json({ status: 'fail', message: 'Tidak memiliki izin mengubah akun' });
+    }
+    if (scope.roleKey === 'ADMIN_BIDANG' && existing.sotk_id !== scope.sotkId) {
+      return res.status(403).json({ status: 'fail', message: 'Akses ditolak: akun berada di luar bidang Anda' });
+    }
+
     const {
       nama_lengkap,
       nip,
@@ -218,53 +297,62 @@ exports.updateSquad = async (req, res) => {
       sotkId,
     } = req.body;
 
-    const normalizedUpdateSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
+    const requestedSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
+    if (scope.roleKey === 'ADMIN_BIDANG' && requestedSotkId && requestedSotkId !== scope.sotkId) {
+      return res.status(403).json({ status: 'fail', message: 'Admin Bidang tidak dapat memindahkan akun ke bidang lain' });
+    }
+
+    const finalSotkId = scope.roleKey === 'SUPER_ADMIN' ? (requestedSotkId ?? existing.sotk_id) : existing.sotk_id;
 
     const updatedPersonil = await db.user.update({
-      where: { id: parseInt(id, 10) },
+      where: { id: numericId },
       data: {
         nama_lengkap,
         nip,
         jabatan_struktural,
         jabatan_kegiatan,
         no_handphone: no_handphone || no_hp,
-        ...(normalizedUpdateSotkId !== null ? { sotk_id: normalizedUpdateSotkId } : {}),
+        ...(finalSotkId ? { sotk_id: finalSotkId } : {}),
       },
     });
 
     res.json({
       status: 'success',
-      message: 'Data personil SDA Squad berhasil diperbarui',
+      message: 'Data akun berhasil diperbarui',
       developer: 'Oultra29',
       data: sanitizeUserRecord(updatedPersonil),
     });
   } catch (err) {
     console.error('[Oultra29] Update Squad Error:', err.message);
-    res.status(500).json({
-      status: 'error',
-      message: 'Gagal memperbarui data personil',
-    });
+    res.status(500).json({ status: 'error', message: 'Gagal memperbarui data akun' });
   }
 };
 
-// 5. Menghapus personil SDA Squad
+// 5. Menghapus akun/personil (cek batas SOTK) [Oultra29]
 exports.deleteSquad = async (req, res) => {
   try {
-    const { id } = req.params;
-    await db.user.delete({
-      where: { id: parseInt(id, 10) },
-    });
+    const numericId = parseInt(req.params.id, 10);
+    const existing = await db.user.findUnique({ where: { id: numericId } });
+    if (!existing) {
+      return res.status(404).json({ status: 'fail', message: 'Data akun tidak ditemukan' });
+    }
 
+    const scope = getActorScopeOultra29(req.user || {});
+    if (!scope.canManageAccounts) {
+      return res.status(403).json({ status: 'fail', message: 'Tidak memiliki izin menghapus akun' });
+    }
+    if (scope.roleKey === 'ADMIN_BIDANG' && existing.sotk_id !== scope.sotkId) {
+      return res.status(403).json({ status: 'fail', message: 'Akses ditolak: akun berada di luar bidang Anda' });
+    }
+
+    await db.user.delete({ where: { id: numericId } });
     res.json({
       status: 'success',
-      message: 'Personil SDA Squad berhasil dihapus',
+      message: 'Akun berhasil dihapus',
       developer: 'Oultra29',
     });
   } catch (err) {
     console.error('[Oultra29] Delete Squad Error:', err.message);
-    res.status(500).json({
-      status: 'error',
-      message: 'Gagal menghapus personil SDA Squad',
-    });
+    res.status(500).json({ status: 'error', message: 'Gagal menghapus akun' });
   }
 };
