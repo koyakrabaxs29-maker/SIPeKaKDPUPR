@@ -75,12 +75,12 @@ export const getStatusBadgeClass = (status) => {
     s.includes("lunas") ||
     s.includes("konstruksi")
   ) {
-    return "bg-emerald-50 border-emerald-200 text-emerald-800";
+    return "bg-transparent border-blue-200 text-slate-900";
   }
   if (s.includes("pengawasan") || s.includes("berjalan")) {
-    return "bg-cyan-50 border-cyan-200 text-cyan-800";
+    return "bg-transparent border-sky-200 text-sky-800";
   }
-  return "bg-amber-50 border-amber-200 text-amber-800";
+  return "bg-transparent border-amber-200 text-amber-800";
 };
 
 export const computeDashboardData = (

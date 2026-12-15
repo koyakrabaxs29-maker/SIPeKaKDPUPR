@@ -11,7 +11,7 @@
 html,
 body {
   overflow-x: clip;
-  background: linear-gradient(135deg, #f0f9ff 0%, #ecfeff 50%, #f0fdfa 100%);
+  background: #FFFFFF;
   color: #134e4a;
   min-height: 100vh;
 }
@@ -73,8 +73,8 @@ body {
   /* Tombol Kaca Biru-Aqua di atas Banner */
   .sda-btn-glass {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
-           bg-white/15 hover:bg-white/25 backdrop-blur-md
-           border border-cyan-200/45 text-white hover:text-cyan-100
+           bg-white hover:bg-white/25 backdrop-blur-md
+           border border-cyan-200/45 text-slate-900 hover:text-cyan-100
            text-xs font-extrabold uppercase tracking-wider
            shadow-[0_6px_18px_rgba(2,132,199,0.22)]
            transition-all duration-300 cursor-pointer active:scale-95;
@@ -92,16 +92,16 @@ body {
   /* Tombol Utama Biru-Aqua Segar */
   .sda-btn-cta {
     @apply inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl
-           bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600
-           hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500
-           text-white border border-cyan-300/60
+           bg-white from-sky-600 via-slate-700 to-slate-700
+           hover:from-sky-500 hover:via-cyan-500 hover:to-amber-600
+           text-slate-900 border border-cyan-300/60
            text-xs font-extrabold uppercase tracking-wider
            shadow-[0_10px_24px_rgba(2,132,199,0.28)]
            transition-all duration-300 cursor-pointer active:scale-[0.97];
   }
 
   .sda-btn-cta-icon {
-    @apply w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white
+    @apply w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900
            flex items-center justify-center shadow-sm transition-transform duration-300;
   }
 }
@@ -120,15 +120,15 @@ button:not(:disabled):active {
 }
 
 /* Seluruh tombol aksi utama (kecuali Edit amber & Hapus rose/red) menggunakan tema Biru-Aqua Segar */
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-gradient-to-r"],
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"],
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-white"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"],
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"],
 button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-sky-600"],
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-gradient-to-r"][class*="rounded-xl"],
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"],
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"] {
-  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 55%, #0d9488 100%) !important;
-  color: #ffffff !important;
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-white"][class*="rounded-xl"],
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"],
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"] {
+  background: #FFFFFF !important;
+  color: #0f172a !important;
   border: 1px solid rgba(103, 232, 249, 0.65) !important;
   box-shadow: 0 8px 22px rgba(2, 132, 199, 0.26) !important;
   font-weight: 800 !important;
@@ -136,15 +136,15 @@ a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan
   letter-spacing: 0.05em !important;
 }
 
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-gradient-to-r"]:hover,
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"]:hover,
-button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"]):not(.sda-btn-glass):not(.sda-btn-aqua-soft)[class*="bg-white"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"]:hover,
+button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"]:hover,
 button:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-sky-600"]:hover,
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-gradient-to-r"][class*="rounded-xl"]:hover,
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-teal-600"]:hover,
-a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-cyan-600"]:hover {
-  background: linear-gradient(135deg, #0369a1 0%, #0891b2 55%, #0f766e 100%) !important;
-  color: #ffffff !important;
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-white"][class*="rounded-xl"]:hover,
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"]:hover,
+a:not([class*="amber"]):not([class*="rose"]):not([class*="red"])[class*="bg-blue-50"]:hover {
+  background: #FFFFFF !important;
+  color: #0f172a !important;
 }
 
 /* Tombol kaca transparan biru-aqua di atas banner */
@@ -153,7 +153,7 @@ section[class*="from-teal"] a[class*="bg-white/"]:not([class*="amber"]):not([cla
   background: rgba(255, 255, 255, 0.16) !important;
   backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(186, 230, 253, 0.45) !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.05em !important;
@@ -165,3 +165,259 @@ section[class*="from-teal"] a[class*="bg-white/"]:not([class*="amber"]):not([cla
   color: #e0f2fe !important;
 }
 
+
+/* ==========================================================================
+   Identitas Warna 6 Bidang Utama Dinas PUPR (Tetap dalam Identitas PUPR)
+   - PUPR Utama / Kepulauan : #1e293b / #1e40af
+   - Sumber Daya Air (SDA)  : #1e40af (aksen terkendali)
+   - Bina Marga / Konstruksi: #b45309 / #d97706
+   - Cipta Karya / Gedung   : #334155
+   - Tata Ruang / Kawasan   : #334155
+   - RTH / Capaian Hijau    : #1e293b (aksen kecil)
+   Developer ID: Oultra29
+   ========================================================================== */
+:root {
+  --pupr-primary: #1e293b;
+  --pupr-primary-hover: #172554;
+  --pupr-accent-sky: #1e40af;
+  --pupr-bidang-sda: #1e40af;
+  --pupr-bidang-binamarga: #b45309;
+  --pupr-bidang-ciptakarya: #334155;
+  --pupr-bidang-tataruang: #334155;
+  --pupr-bidang-jakon: #d97706;
+  --pupr-bidang-rth: #1e293b;
+
+  --pupr-grad-brand: #FFFFFF;
+  --pupr-grad-fresh: #FFFFFF;
+  --pupr-tint-soft: #FFFFFF;
+
+  --pupr-bg-page: #F8FAFC;
+  --pupr-bg-surface: #FFFFFF;
+  --pupr-bg-subtle: #DBEAFE;
+  --pupr-bg-mint-soft: #E0E7FF;
+  --pupr-text-main: #0f172a;
+  --pupr-text-muted: #475569;
+  --pupr-border-subtle: #CBD5E1;
+  --pupr-border-accent: #93C5FD;
+
+  --color-primary: var(--pupr-primary);
+  --color-primary-hover: var(--pupr-primary-hover);
+  --color-secondary: var(--pupr-bidang-sda);
+  --color-accent: var(--pupr-bidang-binamarga);
+  --bg-app: var(--pupr-bg-page);
+  --bg-card: var(--pupr-bg-surface);
+  --text-primary: var(--pupr-text-main);
+  --text-secondary: var(--pupr-text-muted);
+  --border-color: var(--pupr-border-subtle);
+}
+
+/* Sembunyikan elemen dekoratif tetesan air pada banner agar tidak menonjolkan ciri Bidang SDA (Oultra29) */
+.sda-full-bleed .pupr-water-drop-ornament,
+.sda-full-bleed svg[class*="drop"],
+.sda-full-bleed [class*="water-drop"],
+.sda-full-bleed [class*="droplet"] {
+  display: none !important;
+}
+
+/* Sembunyikan ornamen tetesan air dekoratif pada banner agar tidak menonjolkan ciri Bidang SDA (Oultra29) */
+.sda-full-bleed svg[class*="drop"],
+.sda-full-bleed [class*="water-drop"],
+.sda-full-bleed [class*="droplet"] {
+  display: none !important;
+}
+/* === OULTRA29_FINAL_WHITE_LOCK === */
+[data-developer-id="Oultra29"] button,
+[data-developer-id="Oultra29"] [role="button"],
+[data-developer-id="Oultra29"] button:hover,
+[data-developer-id="Oultra29"] [role="button"]:hover {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-developer-id="Oultra29"] button > div,
+[data-developer-id="Oultra29"] button > div > span:last-child,
+[data-developer-id="Oultra29"] button > div > div {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+}
+
+button[class*="cursor-pointer"]:has(path[d*="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"]),
+button[class*="cursor-pointer"]:has(path[d*="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"]):hover {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #1D4ED8 !important;
+  border: 1px solid #1D4ED8 !important;
+  box-shadow: none !important;
+}
+
+/* === OULTRA29_ONLY_ACCOUNT_CHIP_BORDER === */
+header nav a,
+header nav button,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a:hover,
+header nav a:active,
+header nav a:focus,
+header nav button:hover,
+header nav button:active,
+header nav button:focus,
+nav a,
+nav button {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+header nav a,
+header nav button,
+nav a,
+nav button {
+  color: #0F172A !important;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav a:active,
+header nav button:active,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"] {
+  color: #1D4ED8 !important;
+}
+
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"] {
+  font-weight: 800 !important;
+}
+
+/* Border tipis & minimalis khusus pada tab/tombol Akun di kanan atas header */
+header > div:last-child button,
+header > div:last-child [role="button"],
+header button:has(img),
+header [role="button"]:has(img) {
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+header > div:last-child button:hover,
+header > div:last-child [role="button"]:hover,
+header button:has(img):hover,
+header [role="button"]:has(img):hover {
+  border-color: #1D4ED8 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+/* === OULTRA29_NO_NAV_MENU_BORDER === */
+header nav a,
+header nav button,
+header nav [role="button"],
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a:hover,
+header nav a:active,
+header nav a:focus,
+header nav a:focus-visible,
+header nav button:hover,
+header nav button:active,
+header nav button:focus,
+header nav button:focus-visible,
+nav a,
+nav button,
+nav [role="button"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a:hover,
+nav a:active,
+nav a:focus,
+nav a:focus-visible,
+nav button:hover,
+nav button:active,
+nav button:focus,
+nav button:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+header nav a,
+header nav button,
+header nav [role="button"],
+nav a,
+nav button,
+nav [role="button"] {
+  color: #0F172A !important;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav [role="button"]:hover,
+header nav a:active,
+header nav button:active,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav a:hover,
+nav button:hover,
+nav a:active,
+nav button:active,
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  color: #1D4ED8 !important;
+}
+
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  font-weight: 800 !important;
+}
+
+/* === OULTRA29_NAV_MENU_ZERO_BORDER === */
+header nav > div:first-child button,
+header nav > div:first-child button:hover,
+header nav > div:first-child button:focus,
+header nav > div:first-child button:active {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}

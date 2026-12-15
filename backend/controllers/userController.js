@@ -10,6 +10,13 @@ const db = new PrismaClient({
   datasourceUrl: process.env.DATABASE_URL,
 });
 
+// [Oultra29] Normalisasi sotk_id menjadi integer positif atau null
+const normalizeSotkIdOultra29 = (val) => {
+  if (val === null || val === undefined || val === '') return null;
+  const parsed = Number(val);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+};
+
 // Minimisasi data sensitif sesuai UU PDP Pasal 35 & 36 (kecualikan hash password)
 const sanitizeUserRecord = (record) => {
   if (!record || typeof record !== 'object') return record;
@@ -59,23 +66,35 @@ const sortSdaSquad = (list = []) => {
   return [...kabid, ...top3Fungsional, ...kelompokAbjad];
 };
 
-// 1. Mendapatkan semua personil SDA Squad (dengan fitur pencarian instan)
+// 1. Mendapatkan semua personil SDA Squad (dengan dukungan filter sotk_id & pencarian instan)
 exports.getAllSquad = async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, sotk_id, sotkId } = req.query;
     const queryOptions = {
       orderBy: { id: 'asc' },
     };
 
+    const conditions = [];
+    const filterSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
+    if (filterSotkId !== null) {
+      conditions.push({ sotk_id: filterSotkId });
+    }
+
     if (search) {
-      queryOptions.where = {
+      conditions.push({
         OR: [
           { nama_lengkap: { contains: search, mode: 'insensitive' } },
           { nip: { contains: search, mode: 'insensitive' } },
           { jabatan_struktural: { contains: search, mode: 'insensitive' } },
           { jabatan_kegiatan: { contains: search, mode: 'insensitive' } },
         ],
-      };
+      });
+    }
+
+    if (conditions.length === 1) {
+      queryOptions.where = conditions[0];
+    } else if (conditions.length > 1) {
+      queryOptions.where = { AND: conditions };
     }
 
     const rawList = await db.user.findMany(queryOptions);
@@ -125,7 +144,7 @@ exports.getSquadById = async (req, res) => {
   }
 };
 
-// 3. Menambah personil baru SDA Squad (dengan hashing bcrypt & sandi acak jika kosong)
+// 3. Menambah personil baru SDA Squad (dengan hashing bcrypt, sandi acak jika kosong & ikatan sotk_id)
 exports.createSquad = async (req, res) => {
   try {
     const {
@@ -136,6 +155,8 @@ exports.createSquad = async (req, res) => {
       no_handphone,
       no_hp,
       password,
+      sotk_id,
+      sotkId,
     } = req.body;
 
     if (!nama_lengkap || !nip || !jabatan_struktural) {
@@ -144,6 +165,10 @@ exports.createSquad = async (req, res) => {
         message: 'Nama lengkap, NIP, dan jabatan struktural wajib diisi',
       });
     }
+
+    const resolvedSotkId =
+      normalizeSotkIdOultra29(sotk_id ?? sotkId) ??
+      normalizeSotkIdOultra29(req.user?.sotk_id ?? req.user?.sotkId);
 
     const rawPassword =
       typeof password === 'string' && password.trim().length >= 8
@@ -159,6 +184,7 @@ exports.createSquad = async (req, res) => {
         jabatan_kegiatan: jabatan_kegiatan || '-',
         no_handphone: no_handphone || no_hp || '-',
         password: hashedPassword,
+        ...(resolvedSotkId !== null ? { sotk_id: resolvedSotkId } : {}),
       },
     });
 
@@ -188,7 +214,11 @@ exports.updateSquad = async (req, res) => {
       jabatan_kegiatan,
       no_handphone,
       no_hp,
+      sotk_id,
+      sotkId,
     } = req.body;
+
+    const normalizedUpdateSotkId = normalizeSotkIdOultra29(sotk_id ?? sotkId);
 
     const updatedPersonil = await db.user.update({
       where: { id: parseInt(id, 10) },
@@ -198,6 +228,7 @@ exports.updateSquad = async (req, res) => {
         jabatan_struktural,
         jabatan_kegiatan,
         no_handphone: no_handphone || no_hp,
+        ...(normalizedUpdateSotkId !== null ? { sotk_id: normalizedUpdateSotkId } : {}),
       },
     });
 

@@ -63,23 +63,23 @@ const standarChecklistSppLs = [
   >
     <!-- KOTAK TEBAL PENELITIAN KELENGKAPAN DOKUMEN SPP -->
     <div class="border-[2px] border-black p-4 mb-2.5">
-      <div class="text-center font-bold uppercase mb-2">
+      <div class="text-center font-bold uppercase mb-2 border border-[#1D4ED8]/30">
         PENELITIAN KELENGKAPAN DOKUMEN SPP
       </div>
 
-      <div class="font-bold mb-2">
+      <div class="font-bold mb-2 border border-[#1D4ED8]/30">
         SPP - LS - Khusus pengadaan barang dan jasa
       </div>
 
       <!-- 21 ITEM CHECKLIST DENGAN KOTAK CENTANG DI KIRI -->
-      <div class="space-y-1 mb-2.5">
+      <div class="space-y-1 mb-2.5 border border-[#1D4ED8]/30">
         <div
           v-for="(uraian, idx) in standarChecklistSppLs"
           :key="idx"
           class="flex items-start gap-3"
         >
           <div class="w-8 h-3.5 border border-black shrink-0 mt-0.5 flex items-center justify-center font-bold leading-none">{{ Array.isArray(d.checklist_items) && d.checklist_items[idx]?.ada ? "✓" : "" }}</div>
-          <div class="flex-1 text-justify leading-tight">{{ uraian }}</div>
+          <div class="flex-1 text-justify leading-tight border border-[#1D4ED8]/30">{{ uraian }}</div>
         </div>
       </div>
 

@@ -10,7 +10,7 @@ import AccessibilityWidget from "./components/common/AccessibilityWidget.vue";
 <template>
   <div
     data-developer-id="Oultra29"
-    class="min-h-screen w-full text-teal-950 selection:bg-cyan-200 selection:text-teal-950"
+    class="min-h-screen w-full text-slate-900 selection:bg-sky-200 selection:text-slate-900"
   >
     <!-- Tautan Lompat ke Konten Utama (Muncul saat tombol Tab ditekan) -->
     <a href="#main-content" class="skip-to-content">

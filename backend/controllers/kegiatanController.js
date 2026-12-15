@@ -564,9 +564,28 @@ const BASE_SELECT_QUERY = `
 `;
 
 
-// Helper Developer ID: Oultra29 - Resolusi sotk_id bidang pengguna aktif secara aman
+// Helper Developer ID: Oultra29 - Deteksi akses oversight lintas bidang
+const isPrivilegedOversightUser = (req) => {
+  if (req?.isPrivilegedOversight === true) return true;
+  const user = req?.user || {};
+  const nip = String(user.nip || '').trim();
+  const superNips = String(process.env.SUPERADMIN_NIPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const combined = [user.role, user.jabatan_kegiatan, user.jabatan_struktural]
+    .filter(Boolean)
+    .join(' ')
+    .toUpperCase();
+  return (
+    superNips.includes(nip) ||
+    /SUPER_ADMIN|SUPERADMIN|ADMIN_PUSAT|ADMIN_DPUPR|KEPALA_DINAS|KEPALA DINAS|\bKADIS\b|PENGGUNA ANGGARAN|\bPA\b/.test(combined)
+  );
+};
+
+// Helper Developer ID: Oultra29 - Resolusi sotk_id bidang pengguna aktif secara aman (tanpa fallback acak lintas bidang)
 const resolveUserSotkId = async (req) => {
-  const tokenSotk = Number(req?.user?.sotk_id);
+  const tokenSotk = Number(req?.user?.sotk_id ?? req?.user?.sotkId ?? req?.user?.sotk?.id);
   if (Number.isInteger(tokenSotk) && tokenSotk > 0) {
     return tokenSotk;
   }
@@ -585,14 +604,10 @@ const resolveUserSotkId = async (req) => {
       const dbSotk = Number(byNip.rows?.[0]?.sotk_id);
       if (Number.isInteger(dbSotk) && dbSotk > 0) return dbSotk;
     }
-    const fallbackSda = await pool.query(
-      "SELECT id FROM sotk WHERE kode = 'SUMBER_DAYA_AIR' ORDER BY id ASC LIMIT 1"
-    );
-    const sdaId = Number(fallbackSda.rows?.[0]?.id);
-    return Number.isInteger(sdaId) && sdaId > 0 ? sdaId : 5;
+    return null;
   } catch (err) {
     console.warn("[Oultra29] Gagal resolusi sotk_id pengguna:", err.message);
-    return 5;
+    return null;
   }
 };
 
@@ -803,19 +818,26 @@ const bulkDeleteKegiatan = async (req, res) => {
 // Developer ID: Oultra29 - Handler daftar kegiatan terisolasi per sotk_id
 const getKegiatan = async (req, res) => {
   try {
-    const userSotkId =
-      req.user?.sotk_id ??
-      req.user?.sotkId ??
-      req.query?.sotk_id ??
-      null;
+    if (typeof schemaReady !== 'undefined') {
+      await schemaReady;
+    }
+
+    const privileged = isPrivilegedOversightUser(req);
+    const userSotkId = await resolveUserSotkId(req);
+
+    if (!privileged && !userSotkId) {
+      return res.status(403).json({
+        success: false,
+        message: 'SOTK pengguna tidak terdeteksi. Akses daftar kegiatan ditolak.'
+      });
+    }
 
     const conditions = [];
     const params = [];
 
-    if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
-      const parsedSotkId = Number(userSotkId);
-      params.push(Number.isFinite(parsedSotkId) ? parsedSotkId : userSotkId);
-      conditions.push(`k.sotk_id = $${params.length}`);
+    if (!privileged && userSotkId) {
+      params.push(Number(userSotkId));
+      conditions.push(`k.sotk_id = $${params.length}::integer`);
     }
 
     if (req.query?.kategori && String(req.query.kategori).trim() !== '') {
@@ -826,22 +848,24 @@ const getKegiatan = async (req, res) => {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const sql = `
-      SELECT
-        k.*,
-        s.kode AS sotk_kode,
-        s.nama AS sotk_nama
-      FROM kegiatan k
+      ${BASE_SELECT_QUERY}
       LEFT JOIN sotk s ON s.id = k.sotk_id
       ${whereClause}
       ORDER BY k.id DESC
     `;
 
     const result = await pool.query(sql, params);
+    const formattedRows = result.rows.map((r) => ({
+      ...(typeof formatRowOutput === 'function' ? formatRowOutput(r) : r),
+      sotk_kode: r.sotk_kode ?? null,
+      sotk_nama: r.sotk_nama ?? null,
+    }));
+
     return res.status(200).json({
       success: true,
-      data: result.rows,
-      kegiatan: result.rows,
-      total: result.rows.length
+      data: formattedRows,
+      kegiatan: formattedRows,
+      total: formattedRows.length
     });
   } catch (err) {
     console.error('[Oultra29] ERROR GET KEGIATAN:', err.message);
@@ -851,7 +875,6 @@ const getKegiatan = async (req, res) => {
     });
   }
 };
-
 
 // Developer ID: Oultra29 - Handler detail kegiatan tunggal terisolasi per sotk_id
 const getKegiatanById = async (req, res) => {
@@ -864,7 +887,8 @@ const getKegiatanById = async (req, res) => {
       });
     }
 
-    const userSotkId = req.user?.sotk_id ?? req.user?.sotkId ?? null;
+    const resolvedByIdSotk = typeof resolveUserSotkId === 'function' ? await resolveUserSotkId(req) : null;
+    const userSotkId = resolvedByIdSotk ?? req.user?.sotk_id ?? req.user?.sotkId ?? null;
     const params = [id];
     let sotkFilterSql = '';
 
@@ -1023,10 +1047,48 @@ const updateKegiatan = async (req, res) => {
     params.push(id);
     const idParamIdx = params.length;
 
+    const privileged = isPrivilegedOversightUser(req);
+    if (!privileged && !userSotkId) {
+      return res.status(403).json({
+        success: false,
+        message: 'SOTK pengguna tidak terdeteksi untuk memperbarui kegiatan.'
+      });
+    }
+
+    // [Oultra29] Sinkronkan field penting ke extra_data agar formatRowOutput konsisten
+    const extraSyncMap = {
+      pekerjaan: ['pekerjaan', 'nama_pekerjaan', 'judul_pekerjaan'],
+      lokasi: ['lokasi', 'lokasi_pekerjaan'],
+      nomor_kontrak: ['nomor_kontrak', 'nomor_spk'],
+      tanggal_kontrak: ['tanggal_kontrak', 'tanggal_spk'],
+      tanggal_selesai_kontrak: ['tanggal_selesai_kontrak', 'tanggal_selesai'],
+      pagu_anggaran: ['pagu_anggaran'],
+      sumber_dana: ['sumber_dana'],
+      kode_sub_kegiatan: ['kode_sub_kegiatan'],
+      kode_rekening: ['kode_rekening'],
+      sub_kegiatan: ['sub_kegiatan']
+    };
+
+    const extraPatch = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field) && body[field] !== undefined && extraSyncMap[field]) {
+        const syncedVal = field === 'pagu_anggaran'
+          ? (body[field] === '' || body[field] === null ? null : Number(String(body[field]).replace(/,/g, '')))
+          : body[field];
+        for (const k of extraSyncMap[field]) {
+          extraPatch[k] = syncedVal;
+        }
+      }
+    }
+
+    if (Object.keys(extraPatch).length > 0) {
+      params.push(JSON.stringify(extraPatch));
+      setClauses.push(`extra_data = COALESCE(extra_data, '{}'::jsonb) || $${params.length}::jsonb`);
+    }
+
     let sotkCondition = '';
-    if (userSotkId !== null && userSotkId !== undefined && String(userSotkId).trim() !== '') {
-      const parsedSotkId = Number(userSotkId);
-      params.push(Number.isFinite(parsedSotkId) ? Math.trunc(parsedSotkId) : String(userSotkId));
+    if (!privileged) {
+      params.push(Number(userSotkId));
       sotkCondition = ` AND sotk_id = $${params.length}::integer`;
     }
 

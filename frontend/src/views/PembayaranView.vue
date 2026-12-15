@@ -7,43 +7,18 @@
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
     <!-- Banner Pembayaran -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40"
+      class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
       <!-- Overlay Gradien Air Segar -->
-      <div
-        class="absolute inset-0 bg-gradient-to-r from-teal-800/88 via-cyan-700/82 to-sky-700/78 pointer-events-none"
-      ></div>
 
       <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-      <div
-        class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none"
-      ></div>
-      <div
-        class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none"
-      ></div>
 
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
-        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none"
+        class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
       ></span>
 
       <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
-      <div
-        class="absolute right-6 -bottom-14 w-72 h-72 opacity-20 pointer-events-none"
-      >
-        <svg
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M100 20C100 20 40 100 40 140C40 173.137 66.8629 200 100 200C133.137 200 160 173.137 160 140C160 100 100 20 100 20"
-            stroke="currentColor"
-            stroke-width="8"
-            class="text-amber-200"
-          />
-        </svg>
-      </div>
 
       <!-- Konten -->
       <div
@@ -52,12 +27,12 @@
         <div class="flex items-start gap-4 max-w-3xl">
           <div class="space-y-2">
             <h2
-              class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm"
+              class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight drop-shadow-sm"
             >
               Administrasi Pembayaran
             </h2>
             <p
-              class="text-sm sm:text-base text-cyan-50/95 font-medium leading-relaxed"
+              class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
             >
               DPUPR Kabupaten Karimun Kabupaten Karimun
             </p>
@@ -67,10 +42,10 @@
         <!-- Tombol Input Pembayaran -->
         <router-link
           to="/pembayaran/input"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white from-white via-slate-700 to-amber-700 hover:from-white hover:via-white hover:to-amber-600 text-slate-900 text-xs font-extrabold border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
-            class="w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
+            class="w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
           >
             <svg
               class="w-3.5 h-3.5"

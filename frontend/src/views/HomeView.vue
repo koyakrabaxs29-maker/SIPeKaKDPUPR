@@ -47,3 +47,32 @@ const {
     />
   </div>
 </template>
+<style scoped>
+/* Oultra29: Paksa kontras teks & ikon grid card di atas latar putih */
+:deep(.grid) h1,
+:deep(.grid) h2,
+:deep(.grid) h3,
+:deep(.grid) h4,
+:deep([class*="grid"]) h1,
+:deep([class*="grid"]) h2,
+:deep([class*="grid"]) h3,
+:deep([class*="grid"]) h4 {
+  color: #0f172a;
+}
+
+:deep(.grid) p,
+:deep(.grid) span,
+:deep(.grid) div,
+:deep([class*="grid"]) p,
+:deep([class*="grid"]) span {
+  color: #1e293b;
+}
+
+:deep(.grid) svg,
+:deep(.grid) i,
+:deep([class*="grid"]) svg,
+:deep([class*="grid"]) i {
+  color: #1e293b;
+  stroke: #1e293b;
+}
+</style>

@@ -247,7 +247,7 @@ const hapusFotoProfil = async () => {
 <template>
   <div
     data-developer-id="Oultra29"
-    class="lg:col-span-4 rounded-2xl bg-cyan-50/55 border border-cyan-200/85 p-6 flex flex-col items-center text-center justify-between"
+    class="lg:col-span-4 rounded-2xl bg-sky-50/55 border border-sky-200/85 p-6 flex flex-col items-center text-center justify-between"
   >
     <!-- Identitas Utama Pegawai -->
     <div class="w-full flex flex-col items-center">
@@ -262,7 +262,7 @@ const hapusFotoProfil = async () => {
         <div
           v-else
           aria-label="Foto Profil"
-          class="w-28 h-28 rounded-full border-2 border-amber-400 shadow-[0_6px_24px_rgba(13,148,136,0.22)] bg-gradient-to-br from-teal-600 to-cyan-600 text-white flex items-center justify-center text-2xl font-extrabold tracking-wider transition duration-200 group-hover:brightness-95 select-none"
+          class="w-28 h-28 rounded-full border-2 border-amber-400 shadow-[0_6px_24px_rgba(13,148,136,0.22)] bg-whiter from-white to-cyan-600 text-slate-900 flex items-center justify-center text-2xl font-extrabold tracking-wider transition duration-200 group-hover:brightness-95 select-none"
         >
           {{ initials }}
         </div>
@@ -273,7 +273,7 @@ const hapusFotoProfil = async () => {
           :disabled="uploading"
           @click="triggerPilihFoto"
           title="Unggah Foto Profil Baru"
-          class="absolute inset-0 rounded-full bg-teal-900/55 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-[11px] font-bold text-white transition cursor-pointer"
+          class="absolute inset-0 rounded-full bg-white/55 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-[11px] font-bold text-slate-900 transition cursor-pointer"
         >
           <svg class="w-5 h-5 text-amber-300 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -298,7 +298,7 @@ const hapusFotoProfil = async () => {
           :disabled="uploading"
           @click="triggerPilihFoto"
           title="Pilih Foto dari Perangkat"
-          class="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-gradient-to-br from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white border-2 border-white shadow-md flex items-center justify-center transition cursor-pointer"
+          class="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-whiter from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 border-2 border-white shadow-md flex items-center justify-center transition cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -343,38 +343,48 @@ const hapusFotoProfil = async () => {
         {{ profil.role }}
       </span>
 
-      <h2 class="text-lg font-extrabold text-teal-950 leading-snug">
+      <h2 class="text-lg font-extrabold text-slate-900 leading-snug">
         {{ namaTampil }}
       </h2>
 
-      <p class="text-xs font-mono font-bold text-cyan-700 mt-1">
+      <p class="text-xs font-mono font-bold text-sky-700 mt-1">
         NIP. {{ profil.nip || '-' }}
       </p>
 
-      <p v-if="profil.jabatan" class="text-xs text-teal-800/85 mt-1.5 font-medium">
+      <p v-if="profil.jabatan" class="text-xs text-slate-700/85 mt-1.5 font-medium">
         {{ profil.jabatan }}
       </p>
     </div>
 
     <!-- Informasi Unit Kerja & Status Akun -->
-    <div class="w-full mt-6 pt-5 border-t border-cyan-200/80 space-y-2.5 text-left">
-      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-cyan-200/80 shadow-2xs">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
+    <div class="w-full mt-6 pt-5 border-t border-sky-200/80 space-y-2.5 text-left">
+      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
           Unit Kerja
         </div>
-        <div class="text-xs font-extrabold text-teal-950 mt-0.5">{{ activeSotkLabel }}</div>
-        <div class="text-[11px] text-teal-700/80">Dinas PUPR Kabupaten Karimun</div>
+        <div class="text-xs font-extrabold text-slate-900 mt-0.5">{{ activeSotkLabel }}</div>
+        <div class="text-[11px] text-blue-700/80">Dinas PUPR Kabupaten Karimun</div>
       </div>
 
-      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-cyan-200/80 shadow-2xs flex items-center justify-between">
+      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs flex items-center justify-between">
         <div>
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
             Status Akun
           </div>
-          <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Aktif &amp; Terverifikasi</div>
+          <div class="text-xs font-extrabold text-slate-800 mt-0.5">Aktif &amp; Terverifikasi</div>
         </div>
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(16,185,129,0.55)]"></span>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

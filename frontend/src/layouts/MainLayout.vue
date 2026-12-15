@@ -11,7 +11,7 @@ import MainFooter from "../components/MainFooter.vue";
 <template>
   <div
     data-developer-id="Oultra29"
-    class="min-h-screen w-full flex flex-col text-teal-950 selection:bg-cyan-200 selection:text-teal-950"
+    class="min-h-screen w-full flex flex-col text-slate-900 selection:bg-transparent selection:text-slate-900"
   >
     <!-- Header Navigasi Utama (Anak langsung agar sticky top-0 terkunci saat scroll) -->
     <MainHeader />

@@ -237,6 +237,10 @@ const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    // [Oultra29] Normalisasi sotk_id agar akun bidang/admin terikat ke SOTK yang valid
+    const rawSotkId = req.body?.sotk_id ?? req.body?.sotkId ?? req.body?.sotk?.id ?? null;
+    const parsedSotkId = Number(rawSotkId);
+    const normalizedSotkId = Number.isInteger(parsedSotkId) && parsedSotkId > 0 ? parsedSotkId : null;
 
     const created = await prisma.user.create({
       data: {
@@ -246,6 +250,7 @@ const register = async (req, res) => {
         jabatan_struktural: jabatan_struktural || null,
         jabatan_kegiatan: jabatan_kegiatan || role || 'Administrator Sistem',
         password: hashedPassword,
+        ...(normalizedSotkId !== null ? { sotk_id: normalizedSotkId } : {}),
       },
     });
 

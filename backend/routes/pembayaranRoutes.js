@@ -24,6 +24,25 @@ const db = new PrismaClient();
 // [Oultra29] Alias prisma ke instance db agar handler detail konsisten
 const prisma = db;
 
+// [Oultra29] Deteksi Kepala Dinas / Pengguna Anggaran (PA) / Superadmin untuk pengawasan lintas bidang
+const isPrivilegedOversightOultra29 = (user = {}) => {
+  if (!user || typeof user !== 'object') return false;
+  const roleStr = String(user.role || '').toUpperCase();
+  const jabKeg = String(user.jabatan_kegiatan || user.role || '').toLowerCase();
+  const jabStruk = String(user.jabatan_struktural || '').toLowerCase();
+  const nip = String(user.nip || '').trim();
+  const superAdminNips = String(process.env.SUPERADMIN_NIPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (superAdminNips.includes(nip)) return true;
+  if (['SUPER_ADMIN', 'ADMIN'].includes(roleStr)) return true;
+  if (/kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabKeg)) return true;
+  if (/kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabStruk)) return true;
+  return false;
+};
+
 // [Oultra29] Resolusi sotk_id pemilik record pembayaran (via record langsung atau relasi kegiatan)
 const resolveRecordSotkIdOultra29 = (record) => {
   if (!record || typeof record !== 'object') return null;
@@ -88,7 +107,7 @@ router.get('/', async (req, res) => {
         // Developer ID: Oultra29 — Filter kegiatan aktif dan isolasi sotk_id melalui relasi kegiatan
         AND: [
           { kegiatan: { is: { id: { gt: 0 } } } },
-          ...(resolveUserSotkId(req.user) !== null
+          ...(!isPrivilegedOversightOultra29(req.user) && resolveUserSotkId(req.user) !== null
             ? [{ kegiatan: { is: { sotk_id: resolveUserSotkId(req.user) } } }]
             : []),
         ],
@@ -363,7 +382,7 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ success: false, developer: 'Oultra29', message: 'Data pembayaran tidak ditemukan' });
     }
 
-    const isSuper = ['SUPER_ADMIN', 'ADMIN'].includes(String(req.user?.role || '').toUpperCase());
+    const isSuper = isPrivilegedOversightOultra29(req.user);
     const actorSotkId = Number(req.user?.sotk_id ?? req.user?.sotkId ?? 0);
     let recordSotkId = Number(record.sotk_id ?? record.sotkId ?? record.kegiatan?.sotk_id ?? record.kegiatan?.sotkId ?? 0);
     if (!recordSotkId && record.kegiatan_id) {

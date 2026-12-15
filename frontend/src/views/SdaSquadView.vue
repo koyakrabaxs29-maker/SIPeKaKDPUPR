@@ -2,43 +2,18 @@
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
     <!-- Banner {{ bannerPersonilTitle }} -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40"
+      class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
       <!-- Overlay Gradien Air Segar -->
-      <div
-        class="absolute inset-0 bg-gradient-to-r from-teal-800/88 via-cyan-700/82 to-sky-700/78 pointer-events-none"
-      ></div>
 
       <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-      <div
-        class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none"
-      ></div>
-      <div
-        class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none"
-      ></div>
 
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
-        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none"
+        class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
       ></span>
 
       <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
-      <div
-        class="absolute right-6 -bottom-14 w-72 h-72 opacity-20 pointer-events-none"
-      >
-        <svg
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M100 20C100 20 40 100 40 140C40 173.137 66.8629 200 100 200C133.137 200 160 173.137 160 140C160 100 100 20 100 20"
-            stroke="currentColor"
-            stroke-width="8"
-            class="text-amber-200"
-          />
-        </svg>
-      </div>
 
       <!-- Konten -->
       <div
@@ -48,12 +23,12 @@
           <div class="space-y-2">
 
             <h2
-              class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight drop-shadow-sm"
+              class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight drop-shadow-sm"
             >
               SDA Squad
             </h2>
             <p
-              class="text-sm sm:text-base text-cyan-50/95 font-medium leading-relaxed"
+              class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
             >
               DPUPR Kabupaten Karimun
             </p>
@@ -64,10 +39,10 @@
         <button
           type="button"
           @click="router.push('/squad/tambah')"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white from-white via-slate-700 to-amber-700 hover:from-white hover:via-white hover:to-amber-600 text-slate-900 text-xs font-extrabold border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
-            class="w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
+            class="w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
           >
             <svg
               class="w-3.5 h-3.5"
@@ -93,12 +68,12 @@
     <div v-if="successMessage || errorMessage" class="sda-inner space-y-3">
       <div
         v-if="successMessage"
-        class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-xs flex justify-between items-center"
+        class="p-4 rounded-2xl bg-white border border-blue-200 text-slate-900 text-xs font-semibold shadow-xs flex justify-between items-center"
       >
         <span>{{ successMessage }}</span>
         <button
           @click="successMessage = ''"
-          class="font-bold text-emerald-900 cursor-pointer"
+          class="font-bold text-slate-900 cursor-pointer"
         >
           &times;
         </button>
@@ -119,23 +94,23 @@
 
     <!-- Tabel Personil Full-Bleed Kiri ke Kanan -->
     <section
-      class="sda-full-bleed bg-white/95 backdrop-blur-xl border-y border-cyan-200/90 shadow-[0_10px_30px_rgba(6,182,212,0.08)]"
+      class="sda-full-bleed bg-white/95 backdrop-blur-xl border-y border-sky-200/90 shadow-[0_10px_30px_rgba(6,182,212,0.08)]"
     >
       <!-- Header Tabel & Pencarian Sejajar .sda-inner -->
       <div
-        class="bg-gradient-to-r from-teal-50/95 via-cyan-50/95 to-sky-50/95 border-b border-cyan-200/80"
+        class="bg-white from-blue-50/95 via-blue-50/95 to-sky-50/95 border-b border-sky-200/80"
       >
         <div
           class="sda-inner py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div class="flex items-center gap-2.5">
             <span
-              class="text-xs font-extrabold uppercase tracking-wider text-teal-900"
+              class="text-xs font-extrabold uppercase tracking-wider text-slate-800"
             >
               Daftar Personil DPUPR
             </span>
             <span
-              class="px-2.5 py-0.5 rounded-full bg-cyan-600/10 border border-cyan-500/30 text-[10.5px] font-extrabold text-cyan-800"
+              class="px-2.5 py-0.5 rounded-full bg-sky-600/10 border border-sky-500/30 text-[10.5px] font-extrabold text-sky-800"
             >
               {{ filteredSquadList.length }} Personil
             </span>
@@ -145,7 +120,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Cari nama, NIP, atau jabatan..."
-            class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15 text-xs text-teal-950 placeholder-teal-600/50 focus:outline-none transition shadow-xs"
+            class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 text-xs text-slate-900 placeholder-teal-600/50 focus:outline-none transition shadow-xs"
           />
         </div>
       </div>
@@ -156,7 +131,7 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr
-                class="bg-cyan-50/60 text-teal-900 text-[11px] uppercase tracking-wider border-b-2 border-cyan-200/80 font-extrabold"
+                class="bg-sky-50/60 text-slate-800 text-[11px] uppercase tracking-wider border-b-2 border-sky-200/80 font-extrabold"
               >
                 <th class="py-3.5 px-4 text-center w-14">No</th>
                 <th class="py-3.5 px-5">Nama Lengkap</th>
@@ -168,12 +143,12 @@
               </tr>
             </thead>
             <tbody
-              class="divide-y divide-cyan-100 text-xs sm:text-sm text-teal-950 font-medium"
+              class="divide-y divide-cyan-100 text-xs sm:text-sm text-slate-900 font-medium"
             >
               <tr v-if="loading">
                 <td
                   colspan="7"
-                  class="text-center py-12 text-teal-700/75 italic"
+                  class="text-center py-12 text-blue-700/75 italic"
                 >
                   Memuat data personil...
                 </td>
@@ -181,7 +156,7 @@
               <tr v-else-if="filteredSquadList.length === 0">
                 <td
                   colspan="7"
-                  class="text-center py-12 text-teal-700/75 italic"
+                  class="text-center py-12 text-blue-700/75 italic"
                 >
                   Belum ada data personil yang sesuai.
                 </td>
@@ -189,16 +164,16 @@
               <tr
                 v-for="(item, index) in filteredSquadList"
                 :key="item.id"
-                class="hover:bg-cyan-50/50 transition-colors"
+                class="hover:bg-sky-50/50 transition-colors"
               >
                 <td class="py-3.5 px-4 text-center">
                   <span
-                    class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-extrabold"
+                    class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-50 border border-blue-200/80 text-slate-700 text-xs font-extrabold"
                   >
                     {{ index + 1 }}
                   </span>
                 </td>
-                <td class="py-3.5 px-5 font-extrabold text-teal-950">
+                <td class="py-3.5 px-5 font-extrabold text-slate-900">
                   {{ item.nama_lengkap }}
                 </td>
                 <td
@@ -206,17 +181,17 @@
                 >
                   {{ item.nip }}
                 </td>
-                <td class="py-3.5 px-5 text-teal-800">
+                <td class="py-3.5 px-5 text-slate-700">
                   {{ item.jabatan_struktural || "-" }}
                 </td>
                 <td class="py-3.5 px-5">
                   <span
-                    class="inline-flex items-center px-3 py-1 text-cyan-800 text-xs font-bold"
+                    class="inline-flex items-center px-3 py-1 text-sky-800 text-xs font-bold"
                   >
                     {{ item.jabatan_kegiatan || "Staf / Anggota" }}
                   </span>
                 </td>
-                <td class="py-3.5 px-5 font-mono text-xs text-teal-800">
+                <td class="py-3.5 px-5 font-mono text-xs text-slate-700">
                   {{ item.no_handphone || "-" }}
                 </td>
                 <td class="py-3.5 px-4 text-center">

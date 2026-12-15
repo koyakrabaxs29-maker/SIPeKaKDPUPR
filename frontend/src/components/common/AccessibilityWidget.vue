@@ -71,16 +71,16 @@ const toggleItems = [
         v-if="isOpen"
         role="dialog"
         aria-label="Pengaturan Aksesibilitas Sistem"
-        class="mb-3 w-80 sm:w-96 rounded-2xl bg-white/95 backdrop-blur-2xl backdrop-saturate-150 border border-cyan-200/90 text-teal-950 shadow-[0_20px_50px_rgba(13,148,136,0.25)] overflow-hidden"
+        class="mb-3 w-80 sm:w-96 rounded-2xl bg-white/95 backdrop-blur-2xl backdrop-saturate-150 border border-sky-200/90 text-slate-900 shadow-[0_20px_50px_rgba(13,148,136,0.25)] overflow-hidden"
       >
         <!-- Titlebar Segar SDA -->
         <div
-          class="px-5 py-3.5 border-b border-cyan-300/40 bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white flex items-center justify-between"
+          class="px-5 py-3.5 border-b border-sky-300/40 bg-white from-white via-white to-slate-700 text-slate-900 flex items-center justify-between"
         >
           <div class="flex items-center space-x-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
             <h2
-              class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white"
+              class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900"
             >
               Menu Aksesibilitas
             </h2>
@@ -89,7 +89,7 @@ const toggleItems = [
             type="button"
             @click="isOpen = false"
             aria-label="Tutup panel aksesibilitas"
-            class="p-1.5 rounded-lg text-cyan-100 hover:text-white hover:bg-white/15 transition cursor-pointer"
+            class="p-1.5 rounded-lg text-sky-100 hover:text-slate-900 hover:bg-white transition cursor-pointer"
           >
             <svg
               class="w-4 h-4"
@@ -111,7 +111,7 @@ const toggleItems = [
           <!-- Pengaturan Ukuran Teks -->
           <div class="space-y-2">
             <div
-              class="font-extrabold text-teal-900 uppercase tracking-wider text-[11px]"
+              class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]"
             >
               Ukuran Teks Aplikasi
             </div>
@@ -123,8 +123,8 @@ const toggleItems = [
                 :class="[
                   'py-2 px-2 rounded-xl font-bold border transition cursor-pointer',
                   settings.fontSize === 'normal'
-                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white border-teal-500 shadow-xs'
-                    : 'bg-cyan-50/70 text-teal-900 border-cyan-200 hover:bg-cyan-100/80',
+                    ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
+                    : 'bg-sky-50/70 text-slate-800 border-sky-200 hover:bg-sky-100/80',
                 ]"
               >
                 Normal (100%)
@@ -136,8 +136,8 @@ const toggleItems = [
                 :class="[
                   'py-2 px-2 rounded-xl font-bold border transition cursor-pointer',
                   settings.fontSize === 'large'
-                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white border-teal-500 shadow-xs'
-                    : 'bg-cyan-50/70 text-teal-900 border-cyan-200 hover:bg-cyan-100/80',
+                    ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
+                    : 'bg-sky-50/70 text-slate-800 border-sky-200 hover:bg-sky-100/80',
                 ]"
               >
                 Besar (112%)
@@ -149,8 +149,8 @@ const toggleItems = [
                 :class="[
                   'py-2 px-2 rounded-xl font-bold border transition cursor-pointer',
                   settings.fontSize === 'xlarge'
-                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white border-teal-500 shadow-xs'
-                    : 'bg-cyan-50/70 text-teal-900 border-cyan-200 hover:bg-cyan-100/80',
+                    ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
+                    : 'bg-sky-50/70 text-slate-800 border-sky-200 hover:bg-sky-100/80',
                 ]"
               >
                 Ekstra (125%)
@@ -161,7 +161,7 @@ const toggleItems = [
           <!-- Tombol Toggle Tampilan -->
           <div class="space-y-2">
             <div
-              class="font-extrabold text-teal-900 uppercase tracking-wider text-[11px]"
+              class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]"
             >
               Penyesuaian Visual &amp; Navigasi
             </div>
@@ -175,20 +175,20 @@ const toggleItems = [
                 :class="[
                   'w-full flex items-center justify-between p-2.5 rounded-xl border text-left transition cursor-pointer',
                   settings[item.key]
-                    ? 'bg-teal-50 border-teal-400 text-teal-950 shadow-2xs'
-                    : 'bg-white border-cyan-200/80 text-teal-900 hover:bg-cyan-50/60',
+                    ? 'bg-blue-50 border-blue-400 text-slate-900 shadow-2xs'
+                    : 'bg-white border-sky-200/80 text-slate-800 hover:bg-sky-50/60',
                 ]"
               >
                 <div>
-                  <div class="font-bold text-teal-950">{{ item.label }}</div>
-                  <div class="text-[10px] text-teal-700/80">{{ item.desc }}</div>
+                  <div class="font-bold text-slate-900">{{ item.label }}</div>
+                  <div class="text-[10px] text-blue-700/80">{{ item.desc }}</div>
                 </div>
                 <span
                   :class="[
                     'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase',
                     settings[item.key]
-                      ? 'bg-emerald-500 text-white'
-                      : 'bg-cyan-100 text-teal-700',
+                      ? 'bg-amber-500 text-slate-900'
+                      : 'bg-sky-100 text-blue-700',
                   ]"
                 >
                   {{ settings[item.key] ? "Aktif" : "Off" }}
@@ -198,9 +198,9 @@ const toggleItems = [
           </div>
 
           <!-- Pembaca Suara (Text-to-Speech Bahasa Indonesia) -->
-          <div class="space-y-2 pt-2 border-t border-cyan-100">
+          <div class="space-y-2 pt-2 border-t border-sky-100">
             <div
-              class="font-extrabold text-teal-900 uppercase tracking-wider text-[11px]"
+              class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]"
             >
               Pembaca Suara (Bahasa Indonesia)
             </div>
@@ -208,7 +208,7 @@ const toggleItems = [
               <button
                 type="button"
                 @click="speakContent"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold border border-teal-400/50 transition cursor-pointer shadow-xs"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 font-bold border border-blue-400/50 transition cursor-pointer shadow-xs"
               >
                 {{
                   isSpeaking ? "Membaca Halaman..." : "Bacakan Teks / Halaman"
@@ -218,12 +218,12 @@ const toggleItems = [
                 v-if="isSpeaking"
                 type="button"
                 @click="stopSpeech"
-                class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold border border-rose-400/50 transition cursor-pointer"
+                class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-slate-900 font-bold border border-rose-400/50 transition cursor-pointer"
               >
                 Stop
               </button>
             </div>
-            <p class="text-[10px] text-teal-700/80 leading-relaxed">
+            <p class="text-[10px] text-blue-700/80 leading-relaxed">
               Blok/sorot teks tertentu untuk membacakan bagian pilihan, atau
               langsung klik untuk membaca konten utama.
             </p>
@@ -231,9 +231,9 @@ const toggleItems = [
 
           <!-- Footer Reset & Pintasan -->
           <div
-            class="pt-2 border-t border-cyan-100 flex items-center justify-between gap-2"
+            class="pt-2 border-t border-sky-100 flex items-center justify-between gap-2"
           >
-            <span class="text-[10px] text-teal-700/80 font-mono font-semibold">
+            <span class="text-[10px] text-blue-700/80 font-mono font-semibold">
               Pintasan: Alt+A | Alt+R
             </span>
             <button
@@ -256,7 +256,7 @@ const toggleItems = [
         :aria-expanded="isOpen"
         aria-label="Buka Pengaturan Aksesibilitas (Pintasan Alt + A)"
         title="Aksesibilitas (Alt + A)"
-        class="group inline-flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 hover:from-teal-600 hover:to-sky-500 backdrop-blur-2xl text-amber-200 border border-cyan-300/60 hover:border-amber-200 shadow-[0_8px_28px_rgba(13,148,136,0.35)] transition-all duration-200 cursor-pointer"
+        class="group inline-flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-white from-white via-white to-slate-700 hover:from-white hover:to-sky-500 backdrop-blur-2xl text-amber-200 border border-sky-300/60 hover:border-amber-200 shadow-[0_8px_28px_rgba(13,148,136,0.35)] transition-all duration-200 cursor-pointer"
       >
         <svg
           class="w-5 h-5 shrink-0"

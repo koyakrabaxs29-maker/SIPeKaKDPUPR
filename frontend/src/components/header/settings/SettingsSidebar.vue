@@ -21,13 +21,13 @@ const emit = defineEmits(['update:activeTab']);
 <template>
   <div
     data-developer-id="Oultra29"
-    class="lg:col-span-4 rounded-2xl bg-cyan-50/55 border border-cyan-200/85 p-6 flex flex-col justify-between"
+    class="lg:col-span-4 rounded-2xl bg-sky-50/55 border border-sky-200/85 p-6 flex flex-col justify-between"
   >
     <div class="space-y-4">
       <!-- Info Akun Ringkas -->
-      <div class="p-4 rounded-2xl bg-white border border-cyan-200/80 shadow-2xs flex items-center gap-3.5">
+      <div class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs flex items-center gap-3.5">
         <div
-          class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-xs"
+          class="w-11 h-11 rounded-xl bg-whiter from-white to-cyan-500 text-slate-900 flex items-center justify-center shrink-0 shadow-xs"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -45,13 +45,13 @@ const emit = defineEmits(['update:activeTab']);
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
             Akun Aktif
           </div>
-          <div class="text-xs font-extrabold text-teal-950 truncate mt-0.5">
+          <div class="text-xs font-extrabold text-slate-900 truncate mt-0.5">
             {{ user?.nama_lengkap || user?.username || 'Pengguna DPUPR' }}
           </div>
-          <div class="text-[11px] font-mono font-bold text-cyan-700 truncate">
+          <div class="text-[11px] font-mono font-bold text-sky-700 truncate">
             NIP: {{ user?.nip || '-' }}
           </div>
         </div>
@@ -59,7 +59,7 @@ const emit = defineEmits(['update:activeTab']);
 
       <!-- Menu Kategori Pengaturan -->
       <div class="space-y-1.5 pt-1">
-        <div class="px-1 text-[10px] font-extrabold uppercase tracking-wider text-teal-800 mb-2">
+        <div class="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-700 mb-2">
           Menu Pengaturan
         </div>
 
@@ -68,8 +68,8 @@ const emit = defineEmits(['update:activeTab']);
           @click="emit('update:activeTab', 'keamanan')"
           :class="
             activeTab === 'keamanan'
-              ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white border-teal-500 shadow-xs'
-              : 'bg-white hover:bg-cyan-50 text-teal-900 border-cyan-200/80'
+              ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
+              : 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200/80'
           "
           class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center gap-2.5 transition cursor-pointer"
         >
@@ -89,8 +89,8 @@ const emit = defineEmits(['update:activeTab']);
           @click="emit('update:activeTab', 'preferensi')"
           :class="
             activeTab === 'preferensi'
-              ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white border-teal-500 shadow-xs'
-              : 'bg-white hover:bg-cyan-50 text-teal-900 border-cyan-200/80'
+              ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
+              : 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200/80'
           "
           class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center gap-2.5 transition cursor-pointer"
         >
@@ -108,13 +108,13 @@ const emit = defineEmits(['update:activeTab']);
     </div>
 
     <!-- Info Sistem Bawah -->
-    <div class="mt-6 pt-4 border-t border-cyan-200/80">
-      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-cyan-200/80 shadow-2xs">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">
+    <div class="mt-6 pt-4 border-t border-sky-200/80">
+      <div class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
           Aplikasi
         </div>
-        <div class="text-xs font-extrabold text-teal-950 mt-0.5">SIPeKaK &bull; SIPeKaK DPUPR</div>
-        <div class="text-[11px] text-teal-700/80">DPUPR Kabupaten Karimun</div>
+        <div class="text-xs font-extrabold text-slate-900 mt-0.5">SIPeKaK &bull; SIPeKaK DPUPR</div>
+        <div class="text-[11px] text-blue-700/80">DPUPR Kabupaten Karimun</div>
       </div>
     </div>
   </div>

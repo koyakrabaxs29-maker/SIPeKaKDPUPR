@@ -29,7 +29,7 @@ const emit = defineEmits(["reset", "batal", "print"]);
         type="button"
         @click="emit('batal')"
         :disabled="saving"
-        class="px-6 py-3 bg-white hover:bg-teal-50 text-teal-800 font-normal rounded-xl border border-cyan-200 transition cursor-pointer disabled:opacity-50"
+        class="px-6 py-3 bg-white hover:bg-blue-50 text-slate-700 font-normal rounded-xl border border-blue-200 transition cursor-pointer disabled:opacity-50"
       >
         Batal
       </button>
@@ -39,7 +39,7 @@ const emit = defineEmits(["reset", "batal", "print"]);
         <button
           type="submit"
           :disabled="saving"
-          class="px-6 py-3 bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white font-normal rounded-xl shadow-md transition cursor-pointer uppercase text-xs tracking-wider disabled:opacity-60"
+          class="px-6 py-3 bg-white from-white via-white to-amber-600 hover:from-blue-500 hover:to-sky-500 text-slate-900 font-normal rounded-xl shadow-md transition cursor-pointer uppercase text-xs tracking-wider disabled:opacity-60"
         >
           {{ saving ? "Menyimpan ke Database..." : "Simpan" }}
         </button>
@@ -49,7 +49,7 @@ const emit = defineEmits(["reset", "batal", "print"]);
           type="button"
           :disabled="saving"
           @click="emit('print')"
-          class="px-5 py-3 bg-amber-300 hover:bg-amber-200 text-teal-950 font-normal rounded-xl border border-amber-400/60 shadow-md transition cursor-pointer uppercase text-xs tracking-wider disabled:opacity-60 inline-flex items-center gap-2"
+          class="px-5 py-3 bg-amber-300 hover:bg-amber-200 text-slate-900 font-normal rounded-xl border border-amber-400/60 shadow-md transition cursor-pointer uppercase text-xs tracking-wider disabled:opacity-60 inline-flex items-center gap-2"
         >
           <svg
             class="w-4 h-4"

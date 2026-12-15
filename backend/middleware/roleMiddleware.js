@@ -10,12 +10,23 @@ const resolveUserTier = (user = {}) => {
   const jabStruk = String(user.jabatan_struktural || '').toLowerCase();
   const nip = String(user.nip || '').trim();
 
+  // [Oultra29] Deteksi Kepala Dinas / Pengguna Anggaran (PA)
+  const isKepalaDinasAtauPa =
+    /kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabKeg) ||
+    /kepala\s*dinas|\bkadis\b|pengguna\s*anggaran|\bpa\b/.test(jabStruk);
+
   // Oultra29 — Izinkan peran SOTK & personil DPUPR
-  // Tier 1: Administrator Sistem, Kepala Bidang, atau Kuasa Pengguna Anggaran (KPA)
+  // Tier 1: Administrator Sistem, Kepala Bidang, Kepala Dinas / PA, atau Kuasa Pengguna Anggaran (KPA)
+  const superAdminNips = String(process.env.SUPERADMIN_NIPS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   if (
-    String(process.env.SUPERADMIN_NIPS || '').split(',').map((s) => s.trim()).filter(Boolean).includes(nip) ||
-    /admin|administrator|kepala\s*bidang|\bkabid\b|kuasa\s*pengguna\s*anggaran|\bkpa\b/.test(jabKeg) ||
-    /kepala\s*bidang|\bkabid\b/.test(jabStruk)
+    superAdminNips.includes(nip) ||
+    isKepalaDinasAtauPa ||
+    /admin|administrator|(kepala|ka\.?)\s*bidang|\bkabid\b|kuasa\s*pengguna\s*anggaran|\bkpa\b/.test(jabKeg) ||
+    /(kepala|ka\.?)\s*bidang|\bkabid\b/.test(jabStruk)
   ) {
     return 'ADMIN_KPA';
   }
@@ -92,4 +103,3 @@ module.exports = {
   authorizeWriteTiers,
   authorizeTiers,
 };
-

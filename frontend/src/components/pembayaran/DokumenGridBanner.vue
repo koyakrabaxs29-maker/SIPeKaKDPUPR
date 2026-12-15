@@ -1,6 +1,6 @@
 <!--
   Grid Pemilih 10 Dokumen Administrasi & Berita Acara - SIPeKaK DPUPR Karimun
-  Tema Segar Sumber Daya Air (Frosted Aqua Glass, Zero Navy Blue) - Compact & Uniform Grid
+  Tema Putih Polos (#FFFFFF) dengan Border Biru PUPR (#1D4ED8) & Aksen Gold Aktif
   Developer ID / Signature: Oultra29
 -->
 <script setup>
@@ -25,7 +25,7 @@ const isAktif = (doc, activeId) => {
 <template>
   <div
     data-developer-id="Oultra29"
-    class="w-full grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-5 gap-1.5"
+    class="w-full grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-5 gap-1.5 bg-white"
   >
     <button
       v-for="(doc, index) in dokumenList"
@@ -35,19 +35,19 @@ const isAktif = (doc, activeId) => {
       :aria-pressed="isAktif(doc, activeDocId)"
       :title="`${doc.title || doc.nama || doc.id}${doc.description ? ' — ' + doc.description : ''}`"
       :class="[
-        'group relative flex flex-col justify-between text-left rounded-lg px-2 py-1.5 border transition-all duration-200 cursor-pointer h-[52px] w-full overflow-hidden',
+        'group relative flex flex-col justify-between text-left rounded-lg px-2 py-1.5 border transition-all duration-150 cursor-pointer h-[52px] w-full overflow-hidden bg-white shadow-none',
         isAktif(doc, activeDocId)
-          ? 'bg-white text-teal-950 border-amber-300 ring-2 ring-amber-300/75 shadow-[0_6px_14px_rgba(13,148,136,0.25)]'
-          : 'bg-white/15 hover:bg-white/25 text-white border-white/25 hover:border-white/50 backdrop-blur-md',
+          ? 'text-slate-900 border-amber-500 ring-2 ring-amber-400/70'
+          : 'text-slate-900 border-[#1D4ED8]/35 hover:border-[#1D4ED8]',
       ]"
     >
-      <div class="flex items-center justify-between gap-1 w-full">
+      <div class="flex items-center justify-between gap-1 w-full bg-transparent">
         <span
           :class="[
             'px-1.5 py-[1px] rounded text-[8.5px] font-mono font-extrabold uppercase tracking-wider truncate',
             isAktif(doc, activeDocId)
-              ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white'
-              : 'bg-teal-900/35 text-cyan-100 border border-white/20',
+              ? 'bg-amber-50 text-amber-900 border border-amber-400'
+              : 'bg-blue-50 text-[#1D4ED8] border border-[#1D4ED8]/25',
           ]"
         >
           {{ String(index + 1).padStart(2, "0") }} &bull; {{ doc.kode || doc.id }}
@@ -58,32 +58,27 @@ const isAktif = (doc, activeId) => {
           :class="[
             'px-1 py-[1px] rounded text-[7.5px] font-extrabold uppercase tracking-tight shrink-0',
             isAktif(doc, activeDocId)
-              ? 'bg-amber-100 text-amber-800 border border-amber-300'
-              : 'bg-amber-300/20 text-amber-200 border border-amber-200/40',
+              ? 'bg-amber-50 text-amber-900 border border-amber-400'
+              : 'bg-slate-50 text-slate-700 border border-slate-300',
           ]"
         >
           Kondisional
         </span>
         <span
           v-else-if="isAktif(doc, activeDocId)"
-          class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)] shrink-0"
+          class="w-2 h-2 rounded-full bg-amber-500 shrink-0"
         ></span>
       </div>
 
-      <div class="w-full min-w-0">
-        <div
-          :class="[
-            'text-[10px] font-extrabold leading-tight truncate',
-            isAktif(doc, activeDocId) ? 'text-teal-950' : 'text-white',
-          ]"
-        >
+      <div class="w-full min-w-0 bg-transparent">
+        <div class="text-[10px] font-extrabold leading-tight truncate text-slate-900">
           {{ doc.title || doc.nama || doc.id }}
         </div>
         <div
           v-if="doc.description"
           :class="[
             'text-[8.5px] leading-tight truncate font-medium mt-[1px]',
-            isAktif(doc, activeDocId) ? 'text-teal-700/85' : 'text-cyan-100/80',
+            isAktif(doc, activeDocId) ? 'text-[#1D4ED8]' : 'text-slate-700',
           ]"
         >
           {{ doc.description }}

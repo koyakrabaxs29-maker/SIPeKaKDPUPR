@@ -154,7 +154,7 @@ const rupiah = (val) => {
         </h4>
         <table class="w-full border border-black border-collapse">
           <thead>
-            <tr class="bg-gray-100">
+            <tr class="bg-white">
               <th class="border border-black px-2 py-2 text-center w-10">No</th>
               <th class="border border-black px-2 py-2 text-left">Uraian Pemeriksaan Pekerjaan</th>
               <th class="border border-black px-2 py-2 text-center w-28">Capaian</th>

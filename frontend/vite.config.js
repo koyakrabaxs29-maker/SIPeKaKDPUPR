@@ -15,26 +15,28 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:5001',
         changeOrigin: true,
-        secure: false,
+        secure: false
       },
       '/uploads': {
         target: 'http://127.0.0.1:5001',
         changeOrigin: true,
-        secure: false,
-      },
-    },
+        secure: false
+      }
+    }
   },
   build: {
+    chunkSizeWarningLimit: 1000,
     sourcemap: false,
     rollupOptions: {
       output: {
+        // [Oultra29] manualChunks tunggal untuk memisahkan dependensi vendor utama
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('vue') || id.includes('pinia')) return 'vendor-vue';
-            return 'vendor-common';
-          }
-        },
-      },
-    },
-  },
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('pdfjs-dist')) return 'vendor-pdfjs';
+          if (id.includes('node_modules/vue') || id.includes('node_modules/vue-router')) return 'vendor-vue';
+          return 'vendor-common';
+        }
+      }
+    }
+  }
 });

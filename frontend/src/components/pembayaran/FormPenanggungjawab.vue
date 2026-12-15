@@ -12,9 +12,9 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
 </script>
 
 <template>
-  <div data-developer-id="Oultra29" class="rounded-2xl bg-white/95 backdrop-blur-xl p-4 sm:p-5 border border-cyan-200/90 shadow-[0_8px_22px_rgba(6,182,212,0.07)] space-y-3 text-teal-950">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-cyan-100 pb-2 gap-1.5">
-      <h3 class="text-xs sm:text-sm font-normal text-teal-950 uppercase tracking-wide">
+  <div data-developer-id="Oultra29" class="rounded-2xl bg-white/95 backdrop-blur-xl p-4 sm:p-5 border border-sky-200/90 shadow-[0_8px_22px_rgba(6,182,212,0.07)] space-y-3 text-slate-900">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-sky-100 pb-2 gap-1.5">
+      <h3 class="text-xs sm:text-sm font-normal text-slate-900 uppercase tracking-wide">
         I. Data Penanggungjawab Kegiatan
       </h3>
     </div>
@@ -26,7 +26,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
         <select
           v-model="formData.nama_pa_kpa"
           @change="$emit('pilih-pakpa')"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer"
         >
           <option value="">-- Pilih Nama PA/KPA --</option>
           <option v-for="p in daftarSquad" :key="p.id" :value="p.nama_lengkap">
@@ -40,7 +40,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.nip_pa_kpa"
           type="text"
           placeholder="NIP otomatis terisi..."
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -50,7 +50,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
         <select
           v-model="formData.nama_ppk"
           @change="$emit('pilih-ppk')"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer"
         >
           <option value="">-- Pilih Nama PPK --</option>
           <option v-for="p in daftarSquad" :key="p.id" :value="p.nama_lengkap">
@@ -64,7 +64,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.nip_ppk"
           type="text"
           placeholder="NIP otomatis terisi..."
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -74,7 +74,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
         <select
           v-model="formData.nama_pptk"
           @change="$emit('pilih-pptk')"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer"
         >
           <option value="">-- Pilih Nama PPTK --</option>
           <option v-for="p in daftarSquad" :key="p.id" :value="p.nama_lengkap">
@@ -88,7 +88,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.nip_pptk"
           type="text"
           placeholder="NIP otomatis terisi..."
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -98,7 +98,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
         <select
           v-model="formData.nama_bendahara"
           @change="$emit('pilih-bendahara')"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer"
         >
           <option value="">-- Pilih Nama Bendahara --</option>
           <option v-for="p in daftarSquad" :key="p.id" :value="p.nama_lengkap">
@@ -112,7 +112,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.nip_bendahara"
           type="text"
           placeholder="NIP otomatis terisi..."
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -122,7 +122,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
         <select
           v-model="formData.nama_ppk_keuangan"
           @change="$emit('pilih-ppk-keuangan')"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer"
         >
           <option value="">-- Pilih Nama PPK Keuangan --</option>
           <option v-for="p in daftarSquad" :key="p.id" :value="p.nama_lengkap">
@@ -136,7 +136,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.nip_ppk_keuangan"
           type="text"
           placeholder="NIP otomatis terisi..."
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -147,7 +147,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.pemberi_tugas_ppk"
           type="text"
           placeholder="Jabatan pemberi tugas PPK"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
       <div>
@@ -156,7 +156,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.sk_ppk"
           type="text"
           placeholder="Contoh: Nomor ... Tanggal ..."
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -166,7 +166,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.pemberi_tugas_pptk"
           type="text"
           placeholder="Jabatan pemberi tugas PPTK"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
       <div>
@@ -175,7 +175,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
           v-model="formData.sk_pptk"
           type="text"
           placeholder="Contoh: Nomor ... Tanggal ..."
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
     </div>

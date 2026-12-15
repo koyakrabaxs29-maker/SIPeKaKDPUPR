@@ -61,30 +61,24 @@ const handleRegister = async () => {
 <template>
   <div
     data-developer-id="Oultra29"
-    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-700 via-cyan-600 to-sky-600 px-4 py-12 relative overflow-hidden"
+    class="font-extrabold min-h-screen flex items-center justify-center bg-whiter    px-4 py-12 relative overflow-hidden"
   >
     <!-- Pendar Cahaya Aqua & Seafoam Mint -->
-    <div
-      class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-emerald-300/25 blur-3xl pointer-events-none"
-    ></div>
-    <div
-      class="absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-cyan-200/25 blur-3xl pointer-events-none"
-    ></div>
 
     <div
-      class="w-full max-w-md relative z-10 overflow-hidden rounded-3xl bg-white/95 backdrop-blur-2xl border border-cyan-200/90 shadow-[0_24px_60px_rgba(13,148,136,0.32)] text-teal-950"
+      class="font-extrabold w-full max-w-md relative z-10 overflow-hidden rounded-3xl bg-white/95 backdrop-blur-2xl border border-sky-200/90 shadow-[0_24px_60px_rgba(13,148,136,0.32)] text-slate-900"
     >
       <!-- Header Segar SDA -->
       <div
-        class="bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 p-7 text-center text-white border-b border-cyan-300/40"
+        class="font-extrabold bg-white    p-7 text-center text-slate-900 border-b border-sky-300/40"
       >
         <span
-          class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 border border-white/30 text-[10px] font-extrabold uppercase tracking-widest text-cyan-100 mb-2"
+          class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-extrabold uppercase tracking-widest text-sky-100 mb-2"
         >DPUPR Kabupaten Karimun</span>
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
           Aktivasi Akun Pegawai
         </h2>
-        <p class="text-xs text-cyan-50/95 font-medium mt-1">
+        <p class="text-xs text-slate-900 font-medium mt-1">
           Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
         </p>
       </div>
@@ -100,7 +94,7 @@ const handleRegister = async () => {
 
         <div
           v-if="successMessage"
-          class="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center"
+          class="mb-4 p-3.5 rounded-xl bg-white border border-blue-200 text-slate-900 text-xs font-semibold text-center"
         >
           {{ successMessage }}
         </div>
@@ -110,7 +104,7 @@ const handleRegister = async () => {
           <!-- Input NIP -->
           <div>
             <label
-              class="block font-extrabold text-teal-900 mb-1.5 uppercase tracking-wider text-[11px]"
+              class="block font-extrabold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]"
             >
               NIP Pegawai (Resmi) *
             </label>
@@ -119,14 +113,14 @@ const handleRegister = async () => {
               type="text"
               required
               placeholder="Masukkan 18 digit NIP Anda"
-              class="w-full bg-white border border-cyan-200 rounded-xl px-4 py-3 font-mono text-teal-950 placeholder-teal-600/45 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 transition"
+              class="w-full bg-white border border-sky-200 rounded-xl px-4 py-3 font-mono text-slate-900 placeholder-teal-600/45 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition border-slate-300"
             />
           </div>
 
           <!-- Input Nama Lengkap -->
           <div>
             <label
-              class="block font-extrabold text-teal-900 mb-1.5 uppercase tracking-wider text-[11px]"
+              class="block font-extrabold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]"
             >
               Nama Lengkap (Sesuai SK) *
             </label>
@@ -135,14 +129,14 @@ const handleRegister = async () => {
               type="text"
               required
               placeholder="Contoh: Budi Santoso, S.T."
-              class="w-full bg-white border border-cyan-200 rounded-xl px-4 py-3 font-medium text-teal-950 placeholder-teal-600/45 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 transition"
+              class="w-full bg-white border border-sky-200 rounded-xl px-4 py-3 font-medium text-slate-900 placeholder-teal-600/45 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition border-slate-300"
             />
           </div>
 
           <!-- Input Nomor WhatsApp -->
           <div>
             <label
-              class="block font-extrabold text-teal-900 mb-1.5 uppercase tracking-wider text-[11px]"
+              class="block font-extrabold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]"
             >
               Nomor WhatsApp (Aktif) *
             </label>
@@ -151,14 +145,14 @@ const handleRegister = async () => {
               type="text"
               required
               placeholder="Contoh: 628127000xxxx"
-              class="w-full bg-white border border-cyan-200 rounded-xl px-4 py-3 font-mono text-teal-950 placeholder-teal-600/45 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 transition"
+              class="w-full bg-white border border-sky-200 rounded-xl px-4 py-3 font-mono text-slate-900 placeholder-teal-600/45 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition border-slate-300"
             />
           </div>
 
           <!-- Input Password Baru -->
           <div>
             <label
-              class="block font-extrabold text-teal-900 mb-1.5 uppercase tracking-wider text-[11px]"
+              class="block font-extrabold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]"
             >
               Buat Password Baru *
             </label>
@@ -167,7 +161,7 @@ const handleRegister = async () => {
               type="password"
               required
               placeholder="••••••••"
-              class="w-full bg-white border border-cyan-200 rounded-xl px-4 py-3 font-mono text-teal-950 placeholder-teal-600/45 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 transition"
+              class="w-full bg-white border border-sky-200 rounded-xl px-4 py-3 font-mono text-slate-900 placeholder-teal-600/45 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition border-slate-300"
             />
           </div>
 
@@ -175,7 +169,7 @@ const handleRegister = async () => {
           <button
             type="submit"
             :disabled="loading"
-            class="w-full mt-2 py-3.5 bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white font-extrabold rounded-xl shadow-lg shadow-teal-600/25 transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
+            class="w-full mt-2 py-3.5 bg-white    hover: hover: text-slate-900 font-extrabold rounded-xl shadow-lg  transition-all cursor-pointer uppercase tracking-wider disabled:opacity-50"
           >
             {{ loading ? "Memproses..." : "Aktivasi Akun" }}
           </button>
@@ -183,12 +177,12 @@ const handleRegister = async () => {
 
         <!-- Footer Link ke Login -->
         <div
-          class="mt-6 text-center border-t border-cyan-100 pt-4 text-xs text-teal-800/80 font-medium"
+          class="mt-6 text-center border-t border-sky-100 pt-4 text-xs text-slate-700/80 font-medium"
         >
           Sudah memiliki akun aktif?
           <router-link
             to="/login"
-            class="text-cyan-700 hover:text-teal-900 font-extrabold hover:underline ml-1"
+            class="text-sky-700 hover:text-slate-800 font-extrabold hover:underline ml-1"
           >
             Masuk Disini
           </router-link>
@@ -197,3 +191,13 @@ const handleRegister = async () => {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

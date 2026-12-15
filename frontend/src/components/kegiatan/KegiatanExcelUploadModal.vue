@@ -37,15 +37,20 @@ const selectedFileName = computed(() => {
 });
 
 const validRows = computed(() =>
-  parsedRows.value.filter((r) => !r.isExcluded && (!r.issues || r.issues.length === 0))
+  parsedRows.value.filter(
+    (r) => !r.isExcluded && (!r.issues || r.issues.length === 0),
+  ),
 );
 
 const excludedCount = computed(
-  () => parsedRows.value.filter((r) => r.isExcluded).length
+  () => parsedRows.value.filter((r) => r.isExcluded).length,
 );
 
 const invalidCount = computed(
-  () => parsedRows.value.filter((r) => !r.isExcluded && r.issues && r.issues.length > 0).length
+  () =>
+    parsedRows.value.filter(
+      (r) => !r.isExcluded && r.issues && r.issues.length > 0,
+    ).length,
 );
 
 const resetUploadState = () => {
@@ -68,7 +73,7 @@ watch(
       isDragging.value = false;
       dragCounter.value = 0;
     }
-  }
+  },
 );
 
 const closeModal = () => {
@@ -90,7 +95,9 @@ const parseSingleFile = async (file) => {
     lowerName.endsWith(".pdf");
 
   if (!isAllowed) {
-    throw new Error(`${file.name}: Gunakan berkas Excel (.xlsx / .xls), CSV (.csv), atau PDF (.pdf).`);
+    throw new Error(
+      `${file.name}: Gunakan berkas Excel (.xlsx / .xls), CSV (.csv), atau PDF (.pdf).`,
+    );
   }
 
   const buffer = await file.arrayBuffer();
@@ -98,7 +105,7 @@ const parseSingleFile = async (file) => {
     const rows = await parseRkaPdfBuffer(buffer);
     if (!rows || rows.length === 0) {
       throw new Error(
-        `${file.name}: Tidak ditemukan item Perencanaan (5.1.02.02.008.00008), Pengawasan (5.1.02.02.008.00021), atau Belanja Modal (5.2...) pada berkas PDF ini.`
+        `${file.name}: Tidak ditemukan item Perencanaan (5.1.02.02.008.00008), Pengawasan (5.1.02.02.008.00021), atau Belanja Modal (5.2...) pada berkas PDF ini.`,
       );
     }
     return rows;
@@ -173,7 +180,11 @@ const handleFileChange = async (event) => {
 
 const handleDragEnter = (event) => {
   if (isImporting.value) return;
-  if (event?.dataTransfer?.types && !Array.from(event.dataTransfer.types).includes("Files")) return;
+  if (
+    event?.dataTransfer?.types &&
+    !Array.from(event.dataTransfer.types).includes("Files")
+  )
+    return;
   dragCounter.value += 1;
   isDragging.value = true;
 };
@@ -298,7 +309,7 @@ const formatRupiahPreview = (val) =>
   <div
     v-if="modelValue"
     data-developer-id="Oultra29"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-white/55 backdrop-blur-xs p-4"
     @dragenter.prevent="handleDragEnter"
     @dragover.prevent="handleDragOver"
     @dragleave.prevent="handleDragLeave"
@@ -306,24 +317,30 @@ const formatRupiahPreview = (val) =>
   >
     <div
       class="relative bg-white rounded-2xl border shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden transition-all"
-      :class="isDragging ? 'border-teal-500 ring-4 ring-teal-400/40' : 'border-cyan-200'"
+      :class="
+        isDragging
+          ? 'border-blue-500 ring-4 ring-blue-400/40'
+          : 'border-sky-200'
+      "
     >
       <div
         v-if="isDragging"
-        class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-teal-900/75 backdrop-blur-xs text-white p-6 text-center"
+        class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/75 backdrop-blur-xs text-slate-900 p-6 text-center"
       >
-        <div class="px-6 py-5 rounded-2xl border-2 border-dashed border-cyan-200 bg-teal-950/60 space-y-1.5">
+        <div
+          class="px-6 py-5 rounded-2xl border-2 border-dashed border-sky-200 bg-white/60 space-y-1.5"
+        >
           <p class="text-base font-extrabold tracking-tight">
             Lepaskan Berkas Excel / PDF di Sini
           </p>
-          <p class="text-xs text-cyan-100">
+          <p class="text-xs text-sky-100">
             Mendukung unggah beberapa berkas sekaligus (.xlsx, .xls, .csv, .pdf)
           </p>
         </div>
       </div>
 
       <div
-        class="px-6 py-4 bg-gradient-to-r from-teal-700 to-cyan-600 text-white flex items-center justify-between"
+        class="px-6 py-4 bg-white from-white to-slate-700 text-slate-900 flex items-center justify-between"
       >
         <div>
           <h3 class="text-base sm:text-lg font-extrabold tracking-tight">
@@ -334,7 +351,7 @@ const formatRupiahPreview = (val) =>
           type="button"
           :disabled="isImporting"
           @click="closeModal"
-          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer disabled:opacity-50"
+          class="w-8 h-8 rounded-lg bg-white hover:bg-white/25 flex items-center justify-center text-slate-900 font-bold cursor-pointer disabled:opacity-50"
           title="Tutup"
         >
           &times;
@@ -346,28 +363,22 @@ const formatRupiahPreview = (val) =>
           class="p-4 rounded-xl border-2 border-dashed transition flex flex-col md:flex-row md:items-center md:justify-between gap-4"
           :class="
             isDragging
-              ? 'bg-teal-50 border-teal-500'
-              : 'bg-cyan-50/70 border-cyan-300 hover:border-teal-400'
+              ? 'bg-white border-blue-500'
+              : 'bg-white border-sky-300 hover:border-blue-400'
           "
         >
-          <div class="space-y-1">
-            <p class="text-xs font-extrabold text-teal-950 uppercase tracking-wide">
-              1. Unduh Data Kegiatan dan Pekerjaan
-            </p>
-            <p class="text-[11px] text-teal-800">
-              Pilih atau seret &amp; lepas (drag &amp; drop) satu atau beberapa berkas Excel / PDF sekaligus ke area ini.
+          <div class="space-y-1cl">
+            <p
+              class="text-xs font-extrabold text-slate-900 uppercase tracking-wide"
+            >
+              Unduh Data Kegiatan dan Pekerjaan
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              @click="handleDownloadTemplateExcel"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-cyan-50 text-teal-900 border border-cyan-300 text-xs font-extrabold transition cursor-pointer"
-            >
-              Unduh Template Excel (.xlsx)
-            </button>
+          <div
+            class="flex flex-wrap items-center gap-2.5 border border-[#1D4ED8]/30"
+          >
             <label
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition cursor-pointer shadow-xs"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-extrabold transition cursor-pointer shadow-xs"
             >
               <span>Pilih File Excel / PDF</span>
               <input
@@ -384,7 +395,7 @@ const formatRupiahPreview = (val) =>
               type="button"
               :disabled="isImporting"
               @click="resetUploadState"
-              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+              class="px-3 py-2 rounded-xl bg-white hover:bg-white text-slate-700 text-xs font-bold transition cursor-pointer disabled:opacity-50"
             >
               Reset
             </button>
@@ -393,10 +404,13 @@ const formatRupiahPreview = (val) =>
 
         <div
           v-if="selectedFileName"
-          class="text-xs font-semibold text-teal-900 flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200"
+          class="text-xs font-semibold text-slate-800 flex items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200"
         >
-          <span class="truncate">Berkas terpilih: <strong class="font-mono">{{ selectedFileName }}</strong></span>
-          <span v-if="parsedRows.length > 0" class="text-teal-700 shrink-0">
+          <span class="truncate"
+            >Berkas terpilih:
+            <strong class="font-mono">{{ selectedFileName }}</strong></span
+          >
+          <span v-if="parsedRows.length > 0" class="text-blue-700 shrink-0">
             {{ validRows.length }} siap diunggah
           </span>
         </div>
@@ -410,18 +424,24 @@ const formatRupiahPreview = (val) =>
 
         <div
           v-if="importSummaryMessage"
-          class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800"
+          class="p-3.5 rounded-xl bg-white border border-blue-200 text-xs font-bold text-slate-900"
         >
           {{ importSummaryMessage }}
         </div>
 
         <div v-if="parsedRows.length > 0" class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold">
+              <span
+                class="px-2.5 py-1 rounded-lg bg-white text-slate-800 font-bold"
+              >
                 Total Baris: {{ parsedRows.length }}
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+              <span
+                class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold border border-blue-200"
+              >
                 Siap Impor: {{ validRows.length }}
               </span>
               <span
@@ -440,17 +460,25 @@ const formatRupiahPreview = (val) =>
           </div>
 
           <div v-if="isImporting" class="space-y-1.5">
-            <div class="flex justify-between text-xs font-bold text-teal-900">
-              <span>Mengunggah {{ importProgress.current }} / {{ importProgress.total }}...</span>
-              <span>{{ importProgress.success }} berhasil, {{ importProgress.failed }} gagal</span>
+            <div class="flex justify-between text-xs font-bold text-slate-800">
+              <span
+                >Mengunggah {{ importProgress.current }} /
+                {{ importProgress.total }}...</span
+              >
+              <span
+                >{{ importProgress.success }} berhasil,
+                {{ importProgress.failed }} gagal</span
+              >
             </div>
-            <div class="w-full h-2.5 bg-cyan-100 rounded-full overflow-hidden">
+            <div class="w-full h-2.5 bg-sky-100 rounded-full overflow-hidden">
               <div
-                class="h-full bg-gradient-to-r from-teal-600 to-cyan-500 transition-all duration-200"
+                class="h-full bg-white from-white to-slate-700 transition-all duration-200"
                 :style="{
                   width: `${
                     importProgress.total > 0
-                      ? Math.round((importProgress.current / importProgress.total) * 100)
+                      ? Math.round(
+                          (importProgress.current / importProgress.total) * 100,
+                        )
                       : 0
                   }%`,
                 }"
@@ -458,9 +486,13 @@ const formatRupiahPreview = (val) =>
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-cyan-200 rounded-xl max-h-80">
+          <div
+            class="overflow-x-auto border border-sky-200 rounded-xl max-h-80"
+          >
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-cyan-50/90 text-teal-950 font-extrabold sticky top-0">
+              <thead
+                class="bg-transparent text-slate-900 font-extrabold sticky top-0"
+              >
                 <tr>
                   <th class="px-3 py-2.5 w-12 text-center">No</th>
                   <th class="px-3 py-2.5">Uraian Pekerjaan</th>
@@ -476,14 +508,14 @@ const formatRupiahPreview = (val) =>
                   :key="idx"
                   :class="
                     row.isExcluded
-                      ? 'bg-slate-50/80 text-slate-400'
+                      ? 'bg-white/80 text-slate-400'
                       : row.issues && row.issues.length > 0
-                      ? 'bg-rose-50/60'
-                      : 'hover:bg-cyan-50/40'
+                        ? 'bg-rose-50/60'
+                        : 'hover:bg-sky-50/40'
                   "
                 >
                   <td class="px-3 py-2 text-center font-mono">{{ idx + 1 }}</td>
-                  <td class="px-3 py-2 font-semibold text-teal-950">
+                  <td class="px-3 py-2 font-semibold text-slate-900">
                     {{ row.judul_pekerjaan || row.uraian_raw || "-" }}
                   </td>
                   <td class="px-3 py-2 uppercase text-[11px] font-bold">
@@ -498,7 +530,7 @@ const formatRupiahPreview = (val) =>
                   <td class="px-3 py-2">
                     <span
                       v-if="row.isExcluded"
-                      class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-600 text-[10px] font-bold"
+                      class="px-2 py-0.5 rounded bg-white/80 text-slate-600 text-[10px] font-bold"
                     >
                       Diabaikan
                     </span>
@@ -510,7 +542,7 @@ const formatRupiahPreview = (val) =>
                     </span>
                     <span
                       v-else
-                      class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold"
+                      class="px-2 py-0.5 rounded bg-blue-100 text-slate-900 text-[10px] font-bold"
                     >
                       Siap
                     </span>
@@ -523,13 +555,13 @@ const formatRupiahPreview = (val) =>
       </div>
 
       <div
-        class="px-6 py-4 bg-slate-50 border-t border-cyan-100 flex items-center justify-end gap-3"
+        class="px-6 py-4 bg-white border-t border-sky-100 flex items-center justify-end gap-3"
       >
         <button
           type="button"
           :disabled="isImporting"
           @click="closeModal"
-          class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+          class="px-4 py-2 rounded-xl bg-white hover:bg-white text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer disabled:opacity-50"
         >
           Tutup
         </button>
@@ -537,7 +569,7 @@ const formatRupiahPreview = (val) =>
           type="button"
           :disabled="validRows.length === 0 || isImporting"
           @click="handleProsesUnggah"
-          class="px-5 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 disabled:opacity-50 text-white text-xs font-extrabold shadow-xs transition cursor-pointer"
+          class="px-5 py-2 rounded-xl bg-white from-white to-slate-700 hover:from-blue-500 hover:to-slate-700 disabled:opacity-50 text-slate-900 text-xs font-extrabold shadow-xs transition cursor-pointer"
         >
           {{
             isImporting

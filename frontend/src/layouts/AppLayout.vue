@@ -4,7 +4,7 @@ import MainFooter from '../components/MainFooter.vue';
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+  <div class="min-h-screen bg-white flex flex-col font-sans text-slate-800">
     <!-- Header -->
     <MainHeader />
 

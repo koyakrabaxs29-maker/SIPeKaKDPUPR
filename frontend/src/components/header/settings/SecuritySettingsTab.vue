@@ -81,18 +81,18 @@ const simpanPassword = async () => {
 
 <template>
   <div data-developer-id="Oultra29" class="space-y-5">
-    <div class="pb-4 border-b border-cyan-100">
-      <h3 class="text-base font-extrabold text-teal-950">
+    <div class="pb-4 border-b border-sky-100">
+      <h3 class="text-base font-extrabold text-slate-900">
         Keamanan &amp; Ubah Kata Sandi
       </h3>
-      <p class="text-xs text-teal-700/80 mt-0.5">
+      <p class="text-xs text-blue-700/80 mt-0.5">
         Perbarui kata sandi secara berkala untuk menjaga keamanan akses akun SIPeKaK Anda.
       </p>
     </div>
 
     <form @submit.prevent="simpanPassword" class="space-y-4 max-w-md">
       <div>
-        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-1.5">
+        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
           Password Lama
         </label>
         <div class="relative">
@@ -100,12 +100,12 @@ const simpanPassword = async () => {
             v-model="formPassword.passwordLama"
             :type="showPass.lama ? 'text' : 'password'"
             placeholder="Masukkan password saat ini"
-            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-cyan-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 focus:outline-none text-sm text-teal-950"
+            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-sky-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 focus:outline-none text-sm text-slate-900"
           />
           <button
             type="button"
             @click="showPass.lama = !showPass.lama"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-cyan-700 hover:text-teal-900 cursor-pointer"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-sky-700 hover:text-slate-800 cursor-pointer"
           >
             {{ showPass.lama ? 'Tutup' : 'Lihat' }}
           </button>
@@ -113,7 +113,7 @@ const simpanPassword = async () => {
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-1.5">
+        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
           Password Baru
         </label>
         <div class="relative">
@@ -121,12 +121,12 @@ const simpanPassword = async () => {
             v-model="formPassword.passwordBaru"
             :type="showPass.baru ? 'text' : 'password'"
             placeholder="Minimal 6 karakter"
-            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-cyan-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 focus:outline-none text-sm text-teal-950"
+            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-sky-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 focus:outline-none text-sm text-slate-900"
           />
           <button
             type="button"
             @click="showPass.baru = !showPass.baru"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-cyan-700 hover:text-teal-900 cursor-pointer"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-sky-700 hover:text-slate-800 cursor-pointer"
           >
             {{ showPass.baru ? 'Tutup' : 'Lihat' }}
           </button>
@@ -134,7 +134,7 @@ const simpanPassword = async () => {
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-1.5">
+        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
           Konfirmasi Password Baru
         </label>
         <div class="relative">
@@ -142,12 +142,12 @@ const simpanPassword = async () => {
             v-model="formPassword.konfirmasiPassword"
             :type="showPass.konfirmasi ? 'text' : 'password'"
             placeholder="Ulangi password baru"
-            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-cyan-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15 focus:outline-none text-sm text-teal-950"
+            class="w-full px-4 py-2.5 pr-16 rounded-xl bg-white border border-sky-200 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 focus:outline-none text-sm text-slate-900"
           />
           <button
             type="button"
             @click="showPass.konfirmasi = !showPass.konfirmasi"
-            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-cyan-700 hover:text-teal-900 cursor-pointer"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-sky-700 hover:text-slate-800 cursor-pointer"
           >
             {{ showPass.konfirmasi ? 'Tutup' : 'Lihat' }}
           </button>
@@ -158,7 +158,7 @@ const simpanPassword = async () => {
         <button
           type="submit"
           :disabled="saving"
-          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white text-xs font-extrabold shadow-xs transition cursor-pointer disabled:opacity-60"
+          class="px-5 py-2.5 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 text-xs font-extrabold shadow-xs transition cursor-pointer disabled:opacity-60"
         >
           {{ saving ? 'Memperbarui...' : 'Simpan Password Baru' }}
         </button>
@@ -166,3 +166,13 @@ const simpanPassword = async () => {
     </form>
   </div>
 </template>
+
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

@@ -38,7 +38,7 @@ const {
 </script>
 
 <template>
-  <div class="w-full space-y-4 pb-8" data-developer-id="Oultra29">
+  <div class="font-extrabold w-full space-y-4 pb-8" data-developer-id="Oultra29">
     <!-- Header Banner Full-Bleed -->
     <PembayaranInputHeader :onKembali="handleKembali" />
 
@@ -54,7 +54,7 @@ const {
     <!-- Form Sections I - V Sejajar Grid Dalam (.sda-inner) -->
     <form
       @submit.prevent="handleSimpan"
-      class="sda-inner space-y-3.5 text-xs"
+      class="font-extrabold sda-inner space-y-3.5 text-xs"
     >
       <FormPenanggungjawab
         :formData="formData"
@@ -83,4 +83,12 @@ const {
   </div>
 </template>
 
-
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

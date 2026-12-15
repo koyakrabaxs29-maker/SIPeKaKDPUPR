@@ -80,7 +80,8 @@ const resetIdleTimer = () => {
   }
 };
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.__oultra29IdleBound) {
+  window.__oultra29IdleBound = true;
   ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
     window.addEventListener(evt, resetIdleTimer, { passive: true });
   });

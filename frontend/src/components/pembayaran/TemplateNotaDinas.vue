@@ -39,7 +39,7 @@ const terbilangBayar = computed(() =>
     data-developer-id="Oultra29" style="font-family: 'Arial Narrow', Arial, sans-serif; font-size: 10pt;" class="w-full bg-white text-black leading-[1.42] select-text"
   >
     <!-- JUDUL NOTA DINAS -->
-    <div class="text-center font-bold tracking-[0.22em] uppercase mb-4">
+    <div class="text-center font-bold tracking-[0.22em] uppercase mb-4 border border-[#1D4ED8]/30">
       N O T A &nbsp; D I N A S
     </div>
 

@@ -171,57 +171,32 @@ onMounted(() => {
 </script>
 
 <template>
-  <div data-developer-id="Oultra29" class="w-full space-y-6 pb-12">
+  <div data-developer-id="Oultra29" class="font-extrabold w-full space-y-6 pb-12">
     <!-- Banner Header Halaman Form SDA Squad -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40"
+      class="font-extrabold sda-full-bleed print:hidden relative overflow-hidden bg-white text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
       <!-- Overlay Gradien Air Segar -->
-      <div
-        class="absolute inset-0 bg-gradient-to-r from-teal-800/88 via-cyan-700/82 to-sky-700/78 pointer-events-none"
-      ></div>
 
       <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-      <div
-        class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none"
-      ></div>
-      <div
-        class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none"
-      ></div>
 
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
-        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none"
+        class="font-extrabold absolute inset-x-0 top-0 h-px bg-white border border-slate-200 pointer-events-none"
       ></span>
 
       <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
-      <div
-        class="absolute right-6 -bottom-14 w-72 h-72 opacity-20 pointer-events-none"
-      >
-        <svg
-          viewBox="0 0 200 200"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M100 20C100 20 40 100 40 140C40 173.137 66.8629 200 100 200C133.137 200 160 173.137 160 140C160 100 100 20 100 20"
-            stroke="currentColor"
-            stroke-width="8"
-            class="text-amber-200"
-          />
-        </svg>
-      </div>
 
       <!-- Konten -->
       <div
-        class="sda-inner relative z-10 py-7 sm:py-9 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6"
+        class="font-extrabold sda-inner relative z-10 py-7 sm:py-9 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6"
       >
-        <div class="flex items-start gap-4 max-w-3xl">
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2"></div>
+        <div class="font-extrabold flex items-start gap-4 max-w-3xl">
+          <div class="font-extrabold space-y-2">
+            <div class="font-extrabold flex flex-wrap items-center gap-2"></div>
 
             <h2
-              class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-white leading-snug drop-shadow-sm"
+              class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 leading-snug drop-shadow-sm"
             >
               {{
                 isEditMode
@@ -230,7 +205,7 @@ onMounted(() => {
               }}
             </h2>
             <p
-              class="text-md sm:text-md text-cyan-50/95 font-medium leading-relaxed"
+              class="font-extrabold text-md sm:text-md text-slate-900 leading-relaxed"
             >
               DPUPR Kabupaten Karimun
             </p>
@@ -241,13 +216,13 @@ onMounted(() => {
         <button
           type="button"
           @click="router.push('/squad')"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white text-xs font-normal border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="font-extrabold group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white hover: hover: hover: text-slate-900 text-xs border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
-            class="w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white flex items-center justify-center transition-all duration-300 group-hover:-translate-x-0.5 shadow-sm"
+            class="font-extrabold w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:-translate-x-0.5 shadow-sm"
           >
             <svg
-              class="w-3.5 h-3.5"
+              class="font-extrabold w-3.5 h-3.5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -268,13 +243,13 @@ onMounted(() => {
     <div v-if="successMessage || errorMessage" class="sda-inner space-y-3">
       <div
         v-if="successMessage"
-        class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-xs flex justify-between items-center"
+        class="p-4 rounded-2xl bg-white border border-blue-200 text-slate-900 text-xs font-semibold shadow-xs flex justify-between items-center"
       >
         <span>{{ successMessage }}</span>
         <button
           type="button"
           @click="successMessage = ''"
-          class="font-bold text-emerald-900 cursor-pointer"
+          class="font-bold text-slate-900 cursor-pointer"
         >
           &times;
         </button>
@@ -297,15 +272,15 @@ onMounted(() => {
     <!-- Form Utama Personil SDA Squad -->
     <div class="sda-inner">
       <div
-        class="max-w-4xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-cyan-200/90 shadow-[0_12px_34px_rgba(6,182,212,0.10)] overflow-hidden"
+        class="max-w-4xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-sky-200/90 shadow-[0_12px_34px_rgba(6,182,212,0.10)] overflow-hidden"
       >
         <!-- Header Card -->
         <div
-          class="px-6 py-4 bg-gradient-to-r from-teal-50/95 via-cyan-50/95 to-sky-50/95 border-b border-cyan-200/80 flex items-center justify-between gap-3"
+          class="px-6 py-4 bg-white border-b border-sky-200/80 flex items-center justify-between gap-3"
         >
           <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-            <h3 class="text-sm sm:text-base font-extrabold text-teal-950">
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-200"></span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
               Formulir Biodata SDA Squad
             </h3>
           </div>
@@ -313,7 +288,7 @@ onMounted(() => {
 
         <div
           v-if="loadingData"
-          class="p-12 text-center text-sm text-teal-700/80 italic"
+          class="p-12 text-center text-sm text-blue-700/80 italic"
         >
           Memuat data personil SDA Squad...
         </div>
@@ -328,7 +303,7 @@ onMounted(() => {
             <div class="md:col-span-2 space-y-1.5">
               <label
                 for="nama_lengkap"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 Nama Lengkap &amp; Gelar <span class="text-rose-600">*</span>
               </label>
@@ -338,7 +313,7 @@ onMounted(() => {
                 type="text"
                 required
                 placeholder="Contoh: Ir. Budi Santoso, S.T., M.T."
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
             </div>
 
@@ -346,7 +321,7 @@ onMounted(() => {
             <div class="space-y-1.5">
               <label
                 for="nip"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 NIP (Nomor Induk Pegawai) <span class="text-rose-600">*</span>
               </label>
@@ -355,7 +330,7 @@ onMounted(() => {
                 v-model="form.nip"
                 type="text"
                 placeholder="Contoh: 19850412 201001 1 009 (atau - untuk Non-ASN)"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-mono font-semibold text-sky-900 placeholder-teal-600/45 focus:outline-none transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-sky-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300 text-slate-900"
               />
             </div>
 
@@ -363,7 +338,7 @@ onMounted(() => {
             <div class="space-y-1.5">
               <label
                 for="no_handphone"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 No. Handphone/WhatsApp
               </label>
@@ -372,7 +347,7 @@ onMounted(() => {
                 v-model="form.no_handphone"
                 type="tel"
                 placeholder="Contoh: 081270001234"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-mono font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
             </div>
 
@@ -380,7 +355,7 @@ onMounted(() => {
             <div class="space-y-1.5">
               <label
                 for="jabatan_struktural"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 Jabatan Struktural/Fungsional
               </label>
@@ -390,7 +365,7 @@ onMounted(() => {
                 list="list-jabatan-struktural"
                 type="text"
                 placeholder="Pilih atau ketik jabatan struktural..."
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
               <datalist id="list-jabatan-struktural">
                 <option
@@ -399,7 +374,7 @@ onMounted(() => {
                   :value="opt"
                 />
               </datalist>
-              <p class="text-[11px] text-teal-700/75">
+              <p class="text-[11px] text-blue-700/75">
                 Urutan tabel otomatis memprioritaskan Kepala Bidang &amp;
                 Pejabat Fungsional.
               </p>
@@ -409,7 +384,7 @@ onMounted(() => {
             <div class="space-y-1.5">
               <label
                 for="jabatan_kegiatan"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 Jabatan Dalam Kegiatan
               </label>
@@ -419,7 +394,7 @@ onMounted(() => {
                 list="list-jabatan-kegiatan"
                 type="text"
                 placeholder="Contoh: PPTK / Direksi Lapangan / Staf"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
               <datalist id="list-jabatan-kegiatan">
                 <option
@@ -434,7 +409,7 @@ onMounted(() => {
             <div class="md:col-span-2 space-y-1.5">
               <label
                 for="password"
-                class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
               >
                 Password Akun Login
                 <span v-if="!isEditMode" class="text-rose-600">*</span>
@@ -451,17 +426,17 @@ onMounted(() => {
                       ? 'Kosongkan jika tidak ingin mengubah password...'
                       : 'Masukkan password untuk login personil (wajib diisi)...'
                   "
-                  class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
+                  class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
                 />
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
-                  class="unstyled-btn absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-[11px] font-bold text-teal-800 transition cursor-pointer"
+                  class="unstyled-btn absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-slate-700 transition cursor-pointer"
                 >
                   {{ showPassword ? "Sembunyikan" : "Lihat" }}
                 </button>
               </div>
-              <p class="text-[11px] text-teal-700/75">
+              <p class="text-[11px] text-blue-700/75">
                 Digunakan personil bersama NIP untuk masuk ke sistem SIPeKaK DPUPR.
               </p>
             </div>
@@ -469,12 +444,12 @@ onMounted(() => {
 
           <!-- Tombol Aksi -->
           <div
-            class="pt-5 border-t border-cyan-200/80 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
+            class="pt-5 border-t border-sky-200/80 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
           >
             <button
               type="button"
               @click="router.push('/squad')"
-              class="px-5 py-2.5 rounded-xl bg-cyan-50/80 hover:bg-cyan-100 text-teal-800 border border-cyan-200 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
+              class="px-5 py-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-slate-700 border border-sky-200 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
             >
               Batal
             </button>
@@ -482,7 +457,7 @@ onMounted(() => {
             <button
               type="submit"
               :disabled="submitting"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 disabled:opacity-60 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_8px_20px_rgba(13,148,136,0.28)] border border-cyan-300/60 transition cursor-pointer active:scale-[0.98]"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover: hover: disabled:opacity-60 text-slate-900 text-xs font-extrabold uppercase tracking-wider shadow-[0_8px_20px_rgba(13,148,136,0.28)] border border-sky-300/60 transition cursor-pointer active:scale-[0.98]"
             >
               <span>
                 {{
@@ -501,4 +476,12 @@ onMounted(() => {
   </div>
 </template>
 
-
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

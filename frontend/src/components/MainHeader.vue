@@ -157,12 +157,12 @@ const openSetting = () => {
       'print:hidden sticky top-0 z-50 w-full transition-all duration-300',
       !isScrolled && (isActive('/') || isActive('/home'))
         ? 'bg-transparent border-b border-transparent shadow-none'
-        : 'bg-gradient-to-r from-teal-800/95 via-cyan-700/95 to-sky-700/95 backdrop-blur-2xl border-b border-cyan-300/30 shadow-[0_8px_28px_rgba(13,148,136,0.25)]',
+        : 'bg-transparent bg-transparent bg-transparent bg-transparent backdrop-blur-2xl border-b border-cyan-300/30 shadow-none,148,136,0.25)]',
     ]"
   >
     <!-- Garis Aksen Tipis Emas-Matahari & Air -->
     <div
-      class="h-[3px] w-full bg-gradient-to-r from-amber-300/90 via-teal-300/80 to-cyan-300/90"
+      class="h-[3px] w-full bg-transparent bg-transparent bg-transparent bg-transparent"
     ></div>
 
     <div class="sda-inner h-16 flex items-center justify-between gap-3">
@@ -177,10 +177,10 @@ const openSetting = () => {
           <button
             @click="router.push('/')"
             :class="[
-              'px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all duration-200 cursor-pointer whitespace-nowrap',
+              'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
               isActive('/') || isActive('/home')
-                ? 'bg-white text-[#0e6b74] border-white shadow-sm shadow-teal-950/25'
-                : 'text-teal-50/90 hover:text-white hover:bg-white/15 border-transparent',
+                ? 'text-blue-700 bg-transparent border-0 font-extrabold'
+                : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
             ]"
           >
             Dashboard
@@ -189,10 +189,10 @@ const openSetting = () => {
           <button
             @click="router.push('/kegiatan')"
             :class="[
-              'px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all duration-200 cursor-pointer whitespace-nowrap',
+              'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
               isActive('/kegiatan')
-                ? 'bg-white text-[#0e6b74] border-white shadow-sm shadow-teal-950/25'
-                : 'text-teal-50/90 hover:text-white hover:bg-white/15 border-transparent',
+                ? 'text-blue-700 bg-transparent border-0 font-extrabold'
+                : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
             ]"
           >
             Kegiatan
@@ -201,10 +201,10 @@ const openSetting = () => {
           <button
             @click="router.push('/pembayaran')"
             :class="[
-              'px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all duration-200 cursor-pointer whitespace-nowrap',
+              'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
               isActive('/pembayaran')
-                ? 'bg-white text-[#0e6b74] border-white shadow-sm shadow-teal-950/25'
-                : 'text-teal-50/90 hover:text-white hover:bg-white/15 border-transparent',
+                ? 'text-blue-700 bg-transparent border-0 font-extrabold'
+                : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
             ]"
           >
             Pembayaran
@@ -213,10 +213,10 @@ const openSetting = () => {
           <button
             @click="router.push('/squad')"
             :class="[
-              'px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all duration-200 cursor-pointer whitespace-nowrap',
+              'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
               isActive('/squad')
-                ? 'bg-white text-[#0e6b74] border-white shadow-sm shadow-teal-950/25'
-                : 'text-teal-50/90 hover:text-white hover:bg-white/15 border-transparent',
+                ? 'text-blue-700 bg-transparent border-0 font-extrabold'
+                : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
             ]"
           >
             Personil
@@ -230,19 +230,19 @@ const openSetting = () => {
         >
           <button
             @click="toggleDropdown"
-            class="flex items-center space-x-2.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition shadow-xs cursor-pointer backdrop-blur-md"
+            class="border-0 ring-0 bg-transparent hover:bg-transparent focus:bg-transparent shadow-none flex items-center space-x-2.5 px-3 py-1.5 border text-slate-900 text-sm md:text-[15px] font-bold transition cursor-pointer"
           >
             <img
               :src="userAvatarUrl"
               @error="handleAvatarError"
               alt="Avatar"
-              class="w-6 h-6 rounded-full object-cover border border-amber-300 bg-teal-900 shrink-0"
+              class="w-6 h-6 object-cover border border-amber-300 bg-transparent shrink-0"
             />
-            <span class="max-w-[130px] truncate">{{
+            <span class="max-w-[240px] truncate text-sm md:text-[15px] font-bold">{{
               user.nama_lengkap || user.username
             }}</span>
             <svg
-              class="w-3.5 h-3.5 text-cyan-100 transition-transform duration-200"
+              class="w-3.5 h-3.5 text-slate-600 transition-transform duration-200"
               :class="{ 'rotate-180': showDropdown }"
               fill="none"
               stroke="currentColor"
@@ -258,25 +258,22 @@ const openSetting = () => {
           </button>
 
           <!-- Dropdown Akun (Frosted Aqua Glass) -->
-          <div
-            v-if="showDropdown"
-            class="absolute right-0 mt-2 w-56 rounded-2xl bg-white/95 border border-cyan-200 shadow-[0_14px_34px_rgba(13,148,136,0.22)] py-2 z-50 backdrop-blur-xl text-teal-950"
-          >
-            <div class="px-4 py-2.5 border-b border-cyan-100 bg-teal-50/70">
-              <p class="text-xs font-extrabold text-teal-950 truncate">
+          <div v-if="showDropdown" data-profile-dropdown="Oultra29" class="absolute right-0 mt-3 w-72 sm:w-80 rounded-2xl bg-white border border-slate-200 border-t-4 border-t-sky-600 shadow-xl shadow-slate-900/15 py-2.5 z-50 text-slate-900">
+            <div class="px-4 py-3 border-b border-sky-100 bg-sky-50/50">
+              <p class="text-sm sm:text-[15px] font-bold text-slate-900 truncate">
                 {{ user.nama_lengkap || user.username }}
               </p>
-              <p class="text-[11px] text-teal-700 font-mono font-semibold mt-0.5">
+              <p class="text-xs text-slate-600 font-mono font-semibold mt-1">
                 NIP: {{ user.nip || "-" }}
               </p>
-              <p class="text-[11px] font-bold text-teal-800 truncate mt-0.5">
+              <p class="text-xs font-semibold text-sky-800 truncate mt-1">
                 {{ activeUserSotkLabel }}
               </p>
             </div>
 
             <button
               @click="openProfil"
-              class="w-full flex items-center space-x-2.5 px-4 py-2.5 text-xs font-bold hover:bg-teal-50 text-teal-800 hover:text-teal-950 transition text-left cursor-pointer"
+              class="bg-transparent hover:bg-transparent active:bg-transparent focus:bg-transparent shadow-none ring-0 w-full flex items-center space-x-2.5 px-4 py-3 text-sm font-semibold text-slate-800 bg-transparent hover:bg-sky-50/70 hover:text-teal-950 transition text-left cursor-pointer"
             >
               <svg
                 class="w-4 h-4 text-teal-600"
@@ -296,7 +293,7 @@ const openSetting = () => {
 
             <button
               @click="openSetting"
-              class="w-full flex items-center space-x-2.5 px-4 py-2.5 text-xs font-bold hover:bg-amber-50/70 text-teal-800 hover:text-amber-900 transition text-left cursor-pointer"
+              class="bg-transparent hover:bg-transparent active:bg-transparent focus:bg-transparent shadow-none ring-0 w-full flex items-center space-x-2.5 px-4 py-3 text-sm font-semibold text-slate-800 bg-transparent hover:bg-sky-50/70 hover:text-amber-900 transition text-left cursor-pointer"
             >
               <svg
                 class="w-4 h-4 text-amber-500"
@@ -324,7 +321,7 @@ const openSetting = () => {
 
             <button
               @click="handleLogout"
-              class="w-full flex items-center space-x-2.5 px-4 py-2.5 text-xs font-extrabold hover:bg-rose-50 text-rose-600 hover:text-rose-700 transition text-left cursor-pointer"
+              class="bg-transparent hover:bg-transparent active:bg-transparent focus:bg-transparent shadow-none ring-0 w-full flex items-center space-x-2.5 px-4 py-3 text-sm font-bold text-rose-700 hover:text-rose-800 bg-transparent hover:bg-rose-50/70 transition text-left cursor-pointer"
             >
               <svg
                 class="w-4 h-4"
@@ -348,7 +345,7 @@ const openSetting = () => {
         <button
           v-else
           @click="router.push('/login')"
-          class="ml-3 shrink-0 bg-amber-400 hover:bg-amber-300 text-teal-950 font-extrabold text-xs tracking-wider uppercase px-5 py-2 rounded-full shadow-md transition transform active:scale-95 cursor-pointer border border-amber-200"
+          class="border-0 ring-0 bg-transparent hover:bg-transparent focus:bg-transparent shadow-none ml-3 shrink-0 text-teal-950 font-bold text-sm md:text-[15px] tracking-wide px-5 py-2 transition transform active:scale-95 cursor-pointer border-0"
         >
           Sign In
         </button>
@@ -368,3 +365,212 @@ const openSetting = () => {
     />
   </header>
 </template>
+
+<style scoped>
+
+
+
+/* === OULTRA29_ONLY_ACCOUNT_CHIP_BORDER === */
+header nav a,
+header nav button,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a:hover,
+header nav a:active,
+header nav a:focus,
+header nav button:hover,
+header nav button:active,
+header nav button:focus,
+nav a,
+nav button {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+header nav a,
+header nav button,
+nav a,
+nav button {
+  color: #0F172A !important;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav a:active,
+header nav button:active,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"] {
+  color: #1D4ED8 !important;
+}
+
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"] {
+  font-weight: 800 !important;
+}
+
+/* Border tipis & minimalis khusus pada tab/tombol Akun di kanan atas header */
+header > div:last-child button,
+header > div:last-child [role="button"],
+header button:has(img),
+header [role="button"]:has(img) {
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 12px !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+header > div:last-child button:hover,
+header > div:last-child [role="button"]:hover,
+header button:has(img):hover,
+header [role="button"]:has(img):hover {
+  border-color: #1D4ED8 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+/* === OULTRA29_NO_NAV_MENU_BORDER === */
+header nav a,
+header nav button,
+header nav [role="button"],
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a:hover,
+header nav a:active,
+header nav a:focus,
+header nav a:focus-visible,
+header nav button:hover,
+header nav button:active,
+header nav button:focus,
+header nav button:focus-visible,
+nav a,
+nav button,
+nav [role="button"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a:hover,
+nav a:active,
+nav a:focus,
+nav a:focus-visible,
+nav button:hover,
+nav button:active,
+nav button:focus,
+nav button:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+header nav a,
+header nav button,
+header nav [role="button"],
+nav a,
+nav button,
+nav [role="button"] {
+  color: #0F172A !important;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav [role="button"]:hover,
+header nav a:active,
+header nav button:active,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav a:hover,
+nav button:hover,
+nav a:active,
+nav button:active,
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  color: #1D4ED8 !important;
+}
+
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  font-weight: 800 !important;
+}
+/* === OULTRA29_NAV_MENU_ZERO_BORDER === */
+header nav > div:first-child button,
+header nav > div:first-child button:hover,
+header nav > div:first-child button:focus,
+header nav > div:first-child button:active {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+</style>
+
+/* === OULTRA29_HEADER_FONT_SIZE === */
+header nav > div:first-child button,
+header nav > div:first-child a {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+header button:has(img),
+header [role="button"]:has(img) {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+/* === OULTRA29_PROFILE_DROPDOWN_CARD === */
+[data-profile-dropdown="Oultra29"],
+header .user-dropdown-container > div:last-child {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid #CBD5E1 !important;
+  border-top: 4px solid #0284C7 !important;
+  border-radius: 16px !important;
+  margin-top: 12px !important;
+  width: 300px !important;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14) !important;
+}
+
+header .user-dropdown-container > div:last-child button {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  font-size: 14px !important;
+  padding-top: 11px !important;
+  padding-bottom: 11px !important;
+  border-left: 3px solid transparent !important;
+}
+
+header .user-dropdown-container > div:last-child button:hover {
+  background-color: #F0F9FF !important;
+  border-left-color: #0284C7 !important;
+}

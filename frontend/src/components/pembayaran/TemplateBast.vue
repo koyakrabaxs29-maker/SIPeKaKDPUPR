@@ -159,7 +159,7 @@ const terbilangKontrak = computed(() =>
           <tr>
             <td></td>
             <td colspan="3" class="pt-0.5">
-              Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK KEDUA</span>
+              Selanjutnya disebut sebagai <span class="font-bold underline border border-[#1D4ED8]/30">PIHAK KEDUA</span>
             </td>
           </tr>
         </tbody>
@@ -168,8 +168,8 @@ const terbilangKontrak = computed(() =>
       <!-- REFERENSI BAKP -->
       <p class="mb-2.5 text-justify pl-5">
         Berdasarkan Berita Acara Kemajuan Pekerjaan Nomor:
-        <span class="font-semibold">{{ d.nomor_bakp || "........................................" }}</span>
-        tanggal : <span class="font-semibold">{{ formatDateLong(d.tanggal_bakp) }}</span>
+        <span class="font-semibold border border-[#1D4ED8]/30">{{ d.nomor_bakp || "........................................" }}</span>
+        tanggal : <span class="font-semibold border border-[#1D4ED8]/30">{{ formatDateLong(d.tanggal_bakp) }}</span>
         dengan ini menyatakan telah mengadakan Serah Terima I (Pertama) pekerjaan sebagai berikut:
       </p>
 

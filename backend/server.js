@@ -154,3 +154,14 @@ async function startServer() {
 }
 
 startServer();
+
+// Oultra29 Graceful Shutdown
+const gracefulShutdown = async (signal) => {
+  console.log(`\n[Oultra29] Menerima sinyal ${signal}, menutup koneksi database...`);
+  try {
+    await prisma.$disconnect();
+  } catch (_) {}
+  process.exit(0);
+};
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

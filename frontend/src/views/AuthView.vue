@@ -1,110 +1,118 @@
 <template>
   <div
     data-developer-id="Oultra29"
-    class="auth-container min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-br from-teal-700 via-cyan-600 to-sky-600"
+    class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-slate-100 font-sans text-slate-900"
   >
-    <!-- Pendar Cahaya Segar Air & Matahari -->
+    <!-- Dekorasi halus latar belakang [Oultra29] -->
     <div
-      class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-200/30 rounded-full blur-3xl pointer-events-none"
+      class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-sky-200/50 blur-3xl"
     ></div>
     <div
-      class="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-200/25 rounded-full blur-3xl pointer-events-none"
+      class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-teal-200/40 blur-3xl"
     ></div>
 
-    <!-- Dekorasi Gelombang Air -->
-    <svg
-      class="absolute bottom-0 inset-x-0 w-full h-40 opacity-20 pointer-events-none"
-      viewBox="0 0 1200 120"
-      preserveAspectRatio="none"
-    >
-      <path
-        d="M0,40 C240,110 480,-20 720,50 C960,120 1100,20 1200,45 L1200,120 L0,120 Z"
-        fill="#FFFFFF"
-      />
-    </svg>
-
-    <!-- Frosted Aqua Glass Card Login -->
+    <!-- Kartu Login Utama [Oultra29] -->
     <div
-      class="w-full max-w-md p-8 rounded-3xl bg-white/95 backdrop-blur-2xl shadow-[0_24px_60px_rgba(13,148,136,0.28)] border border-white/80 relative z-10 text-teal-950"
+      class="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-white shadow-xl shadow-slate-900/10 border border-slate-200 relative z-10"
     >
-      <!-- Garis Aksen Atas -->
+      <!-- Garis Aksen Atas [Oultra29] -->
       <div
-        class="h-1.5 w-24 mx-auto rounded-full bg-gradient-to-r from-teal-600 via-cyan-500 to-amber-400 mb-6"
+        class="h-1.5 w-20 mx-auto rounded-full bg-sky-600 mb-6"
       ></div>
 
-      <!-- Header / Logo Title -->
+      <!-- Header / Logo Title [Oultra29] -->
       <div class="text-center mb-7">
-        <div
-          class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-100 border border-cyan-200 mb-4 shadow-xs p-2"
-        >
+        <div class="inline-flex items-center justify-center mb-4">
           <img
             src="/kabkarimun.png"
             alt="Logo Kabupaten Karimun"
-            class="w-11 h-auto object-contain"
+            class="w-16 h-16 object-contain"
           />
         </div>
-        <h1
-          class="text-2xl font-extrabold bg-gradient-to-r from-teal-800 via-cyan-700 to-sky-700 bg-clip-text text-transparent tracking-tight"
-        >
-          SIPeKaK &bull; DPUPR
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+          SIPeKaK
         </h1>
-        <p class="text-xs text-teal-700/85 font-semibold mt-1">
-          Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-1.5 leading-snug">
+          Dinas Pekerjaan Umum dan Penataan Ruang
+        </p>
+        <p class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5 leading-snug">
+          Kabupaten Karimun
         </p>
       </div>
 
-      <!-- Alert Error -->
+      <!-- Alert Error [Oultra29] -->
       <div
         v-if="errorMessage"
-        class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex justify-between items-center shadow-xs"
+        class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium flex justify-between items-center gap-3"
       >
         <span>{{ errorMessage }}</span>
         <button
+          type="button"
           @click="errorMessage = ''"
-          class="font-bold text-rose-800 hover:text-rose-950 cursor-pointer"
+          class="font-bold text-rose-700 hover:text-rose-950 px-1 cursor-pointer"
         >
           &times;
         </button>
       </div>
 
-      <!-- Langkah 1: Form NIP & Password -->
+      <!-- Langkah 1: Form NIP & Password [Oultra29] -->
       <form v-if="!mfaStep" @submit.prevent="handleSubmit" class="space-y-5">
         <div>
           <label
-            class="block text-xs font-extrabold uppercase tracking-wider text-teal-900 mb-2"
-            >NIP / Username</label
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2"
           >
+            NIP / Username
+          </label>
           <input
             v-model="form.nip"
             type="text"
             required
+            autocomplete="username"
             placeholder="Masukkan NIP atau Username..."
-            class="w-full px-4 py-3 rounded-xl bg-cyan-50/50 border border-cyan-200 text-teal-950 placeholder-teal-600/50 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold transition-all"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-600/15 text-sm font-medium transition"
           />
         </div>
 
         <div>
           <label
-            class="block text-xs font-extrabold uppercase tracking-wider text-teal-900 mb-2"
-            >Kata Sandi (Password)</label
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2"
           >
-          <input
-            v-model="form.password"
-            type="password"
+            Kata Sandi (Password)
+          </label>
+                    <div class="relative">
+            <input v-model="form.password" :type="showPassword ? 'text' : 'password'"
             required
-            placeholder="••••••••"
-            class="w-full px-4 py-3 rounded-xl bg-cyan-50/50 border border-cyan-200 text-teal-950 placeholder-teal-600/50 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold transition-all"
-          />
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi..."
+            class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-600/15 text-sm font-medium transition pr-11" />
+            <button
+              type="button"
+              @click="showPassword = !showPassword"
+              :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+              :title="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+              class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800 transition cursor-pointer"
+            >
+              <!-- Ikon mata terbuka saat password terlihat [Oultra29] -->
+              <svg v-if="showPassword" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+              <!-- Ikon mata tertutup saat password tersembunyi [Oultra29] -->
+              <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <button
           type="submit"
           :disabled="loading"
-          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 transition-all transform active:scale-[0.98] disabled:opacity-50 cursor-pointer tracking-wide"
+          class="w-full py-3.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 active:bg-sky-900 text-white border border-sky-800 font-semibold text-sm shadow-md shadow-sky-900/15 transition disabled:opacity-50 cursor-pointer tracking-wide"
         >
           <span v-if="loading" class="flex items-center justify-center gap-2">
             <svg
-              class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+              class="animate-spin h-4 w-4 text-white"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -129,17 +137,20 @@
         </button>
       </form>
 
-      <!-- Langkah 2: Verifikasi Multifaktor (OTP 6 Digit) -->
+      <!-- Langkah 2: Verifikasi Multifaktor (OTP 6 Digit) [Oultra29] -->
       <form v-else @submit.prevent="handleVerifyOtp" class="space-y-5">
-        <div class="p-3.5 rounded-xl bg-teal-50/90 border border-teal-200 text-xs text-teal-900 font-semibold">
-          Verifikasi Identitas 2 Langkah aktif untuk akun pejabat/administrator. Kode OTP 6 digit telah dikirimkan ke <span class="font-extrabold text-teal-950">{{ mfaDestination }}</span> (berlaku 5 menit).
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Verifikasi Identitas 2 Langkah aktif untuk akun pejabat/administrator. Kode OTP 6 digit telah dikirimkan ke
+          <span class="font-semibold text-slate-900">{{ mfaDestination }}</span>
+          (berlaku 5 menit).
         </div>
 
         <div>
           <label
-            class="block text-xs font-extrabold uppercase tracking-wider text-teal-900 mb-2"
-            >Kode Verifikasi OTP (6 Digit)</label
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2"
           >
+            Kode Verifikasi OTP (6 Digit)
+          </label>
           <input
             v-model="otpCode"
             type="text"
@@ -147,14 +158,14 @@
             maxlength="6"
             required
             placeholder="000000"
-            class="w-full px-4 py-3.5 rounded-xl bg-cyan-50/50 border border-cyan-300 text-teal-950 text-center tracking-[0.5em] text-xl font-extrabold placeholder-teal-600/40 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 transition-all"
+            class="w-full px-4 py-3.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-center tracking-[0.5em] text-xl font-bold placeholder:text-slate-400 focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-600/15 transition"
           />
         </div>
 
         <button
           type="submit"
           :disabled="loading"
-          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 transition-all transform active:scale-[0.98] disabled:opacity-50 cursor-pointer tracking-wide"
+          class="w-full py-3.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 active:bg-sky-900 text-white border border-sky-800 font-semibold text-sm shadow-md shadow-sky-900/15 transition disabled:opacity-50 cursor-pointer tracking-wide"
         >
           <span v-if="loading">Memverifikasi Kode OTP...</span>
           <span v-else>Verifikasi &amp; Lanjutkan</span>
@@ -163,15 +174,15 @@
         <button
           type="button"
           @click="resetMfa"
-          class="w-full py-2 text-xs font-bold text-teal-700 hover:text-teal-950 cursor-pointer"
+          class="w-full py-2 text-xs sm:text-sm font-medium text-sky-700 hover:text-sky-900 hover:underline cursor-pointer"
         >
           &larr; Kembali ke Halaman Login NIP
         </button>
       </form>
 
-      <!-- Footer Info -->
+      <!-- Footer Info [Oultra29] -->
       <div
-        class="mt-7 text-center text-xs text-teal-700/75 font-semibold border-t border-cyan-100 pt-4"
+        class="mt-7 text-center text-xs text-slate-600 font-medium border-t border-slate-100 pt-4"
       >
         Sistem Informasi Pengelolaan Kegiatan &amp; Keuangan &bull; DPUPR Karimun
       </div>
@@ -180,12 +191,14 @@
 </template>
 
 <script setup>
+// [Oultra29] Handler login & verifikasi OTP dengan kontras antarmuka yang jelas
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import api from "../services/api";
 
 const router = useRouter();
 const loading = ref(false);
+const showPassword = ref(false); // [Oultra29]
 const errorMessage = ref("");
 
 const form = ref({
@@ -273,3 +286,13 @@ const resetMfa = () => {
   errorMessage.value = "";
 };
 </script>
+
+<style scoped>
+/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
+[data-page="input-pembayaran"] h1,
+[data-page="input-pembayaran"] p,
+[data-page="input-pembayaran"] button,
+[data-page="input-pembayaran"] span {
+  font-weight: 800;
+}
+</style>

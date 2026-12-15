@@ -214,7 +214,6 @@ export const extractMatrixFromPdfBuffer = async (input) => {
   }
 
   let kegiatanLabel = "";
-  let subKegiatanLabel = "";
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -228,19 +227,14 @@ export const extractMatrixFromPdfBuffer = async (input) => {
         kegiatanLabel = (mKeg[1].trim() + " " + namaKeg).replace(/\\s+/g, " ").trim();
       }
     }
-    if (!subKegiatanLabel) {
       const mSub = line.match(/^(?:Sub\\s*Kegiatan\\s*[:|]\\s*)?(\\d+\\.\\d+\\.\\d+\\.\\d+\\.\\d+\\.\\d+)\\s+(.+)$/i);
       if (mSub) {
-        subKegiatanLabel = (mSub[1].trim() + " " + mSub[2].trim()).replace(/\\s+/g, " ").trim();
       }
     }
   }
 
   // Sertakan rekening & nama kegiatan serta sub kegiatan secara utuh pada label kegiatan
   const labelKegiatanUtama =
-    kegiatanLabel && subKegiatanLabel
-      ? ``${kegiatanLabel} | Sub Kegiatan: `${subKegiatanLabel}`
-      : subKegiatanLabel || kegiatanLabel || "Kegiatan RKA";
 
   let perencanaanPicked = null;
   let pengawasanPicked = null;
@@ -259,7 +253,6 @@ export const extractMatrixFromPdfBuffer = async (input) => {
         perencanaanPicked = {
           kode: "5.1.02.02.008.00008",
           kegiatan: labelKegiatanUtama,
-          uraian: "Perencanaan - " + (subKegiatanLabel || kegiatanLabel || "Kegiatan"),
           jenisBelanja: "Belanja Jasa",
           kategori: "Perencanaan",
           pagu,
@@ -278,7 +271,6 @@ export const extractMatrixFromPdfBuffer = async (input) => {
         pengawasanPicked = {
           kode: "5.1.02.02.008.00021",
           kegiatan: labelKegiatanUtama,
-          uraian: "Pengawasan - " + (subKegiatanLabel || kegiatanLabel || "Kegiatan"),
           jenisBelanja: "Belanja Jasa",
           kategori: "Pengawasan",
           pagu,
@@ -305,5 +297,5 @@ export const extractMatrixFromPdfBuffer = async (input) => {
   return matrix;
 };`;
 
-fs.writeFileSync(targetFile, ``${baseContent}\n\n`${pdfBlock}\n`, "utf8");
+fs.writeFileSync(targetFile, `${baseContent}\n\n${pdfBlock}\n`, "utf8");
 console.log("[Oultra29] extractMatrixFromPdfBuffer diperbarui dengan rekening & nama kegiatan.");

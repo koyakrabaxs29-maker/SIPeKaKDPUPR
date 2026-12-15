@@ -77,10 +77,10 @@ const onNilaiKontrakBlur = () => {
 <template>
   <div
     data-developer-id="Oultra29"
-    class="rounded-2xl bg-white/95 backdrop-blur-xl p-4 sm:p-5 border border-cyan-200/90 shadow-[0_8px_22px_rgba(6,182,212,0.07)] space-y-3 text-teal-950"
+    class="rounded-2xl bg-white/95 backdrop-blur-xl p-4 sm:p-5 border border-sky-200/90 shadow-[0_8px_22px_rgba(6,182,212,0.07)] space-y-3 text-slate-900"
   >
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-cyan-100 pb-2">
-      <h3 class="text-xs sm:text-sm font-normal text-teal-950 uppercase tracking-wide">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-sky-100 pb-2">
+      <h3 class="text-xs sm:text-sm font-normal text-slate-900 uppercase tracking-wide">
         III. Data Kegiatan, Sub Kegiatan &amp; Pekerjaan
       </h3>
     </div>
@@ -92,7 +92,7 @@ const onNilaiKontrakBlur = () => {
           v-model="formData.judul_kegiatan"
           type="text"
           placeholder="Judul Kegiatan sesuai DPA"
-          class="w-full bg-cyan-50/45 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/45 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -102,7 +102,7 @@ const onNilaiKontrakBlur = () => {
           v-model="formData.sub_kegiatan"
           type="text"
           placeholder="Kode & Nama Sub Kegiatan"
-          class="w-full bg-cyan-50/45 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/45 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -113,7 +113,7 @@ const onNilaiKontrakBlur = () => {
           type="text"
           required
           placeholder="Judul Pekerjaan"
-          class="w-full bg-cyan-50/45 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/45 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -123,7 +123,7 @@ const onNilaiKontrakBlur = () => {
           v-model="formData.lokasi_pekerjaan"
           type="text"
           placeholder="Lokasi Pekerjaan"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -133,7 +133,7 @@ const onNilaiKontrakBlur = () => {
           v-model="formData.nomor_spk"
           type="text"
           placeholder="Nomor SPK/Kontrak"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -142,7 +142,7 @@ const onNilaiKontrakBlur = () => {
         <input
           v-model="formData.tanggal_spk"
           type="date"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-teal-600 focus:outline-none font-mono cursor-pointer"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none font-mono cursor-pointer"
         />
       </div>
 
@@ -156,7 +156,7 @@ const onNilaiKontrakBlur = () => {
           type="text"
           inputmode="decimal"
           placeholder="0,00"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-amber-900 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-normal text-amber-900 focus:border-blue-600 focus:outline-none"
         />
       </div>
 
@@ -166,7 +166,7 @@ const onNilaiKontrakBlur = () => {
           v-model="formData.terbilang_kontrak"
           type="text"
           placeholder="Otomatis terisi dari Nilai Kontrak"
-          class="w-full bg-cyan-50/50 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs italic text-teal-800 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-sky-50/50 border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs italic text-slate-700 focus:border-blue-600 focus:outline-none"
         />
       </div>
     </div>

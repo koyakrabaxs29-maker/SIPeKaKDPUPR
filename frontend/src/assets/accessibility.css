@@ -41,7 +41,7 @@ html.a11y-high-contrast body,
 html.a11y-high-contrast #app {
   background-color: #000000 !important;
   background-image: none !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 html.a11y-high-contrast div,
@@ -56,7 +56,7 @@ html.a11y-high-contrast td {
 
 html.a11y-high-contrast .print-sheet,
 html.a11y-high-contrast .print-sheet * {
-  background-color: #ffffff !important;
+  background-color: #0f172a !important;
   color: #000000 !important;
   border-color: #000000 !important;
 }
@@ -118,4 +118,87 @@ html.a11y-reduce-motion *::after {
     outline: none !important;
     text-decoration: none !important;
   }
+}
+
+/* === OULTRA29_NO_NAV_MENU_BORDER === */
+header nav a,
+header nav button,
+header nav [role="button"],
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a:hover,
+header nav a:active,
+header nav a:focus,
+header nav a:focus-visible,
+header nav button:hover,
+header nav button:active,
+header nav button:focus,
+header nav button:focus-visible,
+nav a,
+nav button,
+nav [role="button"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a:hover,
+nav a:active,
+nav a:focus,
+nav a:focus-visible,
+nav button:hover,
+nav button:active,
+nav button:focus,
+nav button:focus-visible {
+  border: none !important;
+  border-width: 0 !important;
+  border-color: transparent !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+header nav a,
+header nav button,
+header nav [role="button"],
+nav a,
+nav button,
+nav [role="button"] {
+  color: #0F172A !important;
+}
+
+header nav a:hover,
+header nav button:hover,
+header nav [role="button"]:hover,
+header nav a:active,
+header nav button:active,
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav a:hover,
+nav button:hover,
+nav a:active,
+nav button:active,
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  color: #1D4ED8 !important;
+}
+
+header nav .router-link-active,
+header nav .router-link-exact-active,
+header nav a[aria-current="page"],
+header nav button[aria-current="page"],
+nav .router-link-active,
+nav .router-link-exact-active,
+nav a[aria-current="page"],
+nav button[aria-current="page"] {
+  font-weight: 800 !important;
 }
