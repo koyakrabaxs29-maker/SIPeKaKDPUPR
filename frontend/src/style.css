@@ -421,3 +421,14 @@ header nav > div:first-child button:active {
   background-color: transparent !important;
   background-image: none !important;
 }
+
+/* [Oultra29] Pastikan seleksi/blok teks kontras dan terlihat jelas di atas latar putih */
+::selection {
+  background-color: #bae6fd;
+  color: #0f172a;
+}
+
+::-moz-selection {
+  background-color: #bae6fd;
+  color: #0f172a;
+}
