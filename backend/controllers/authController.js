@@ -292,8 +292,9 @@ const register = async (req, res) => {
         : null;
 
     let finalSotkId = null;
+    // [Oultra29] Akun PA (Kepala Dinas) bersifat lintas seluruh bidang (sotk_id = null)
     if (targetRoleKey === 'PA') {
-      finalSotkId = cleanRequestedSotkId;
+      finalSotkId = null;
     } else if (actorRole === 'ADMIN_BIDANG') {
       if (cleanRequestedSotkId && cleanRequestedSotkId !== actorSotkId) {
         return res.status(403).json({

@@ -43,9 +43,11 @@ const resolveActorSotkId = (req) => {
 };
 
 const isSuperAdminActor = (req) => {
-  const role = String(req?.user?.role || req?.user?.tier || req?.user?.level || "").toUpperCase();
-  const actorSotkId = resolveActorSotkId(req);
-  return (role === "SUPER_ADMIN" || role === "ADMIN_PUSAT" || role === "ADMIN_DPUPR") && !actorSotkId;
+  const role = String(
+    req?.user?.role || req?.user?.role_key || req?.user?.tier || req?.user?.level || ""
+  ).toUpperCase();
+  // [Oultra29] SUPER_ADMIN dan PA dapat mengakses lintas SOTK
+  return role === "SUPER_ADMIN" || role === "PA" || role === "ADMIN_PUSAT" || role === "ADMIN_DPUPR";
 };
 
 const publicUserSelect = {
