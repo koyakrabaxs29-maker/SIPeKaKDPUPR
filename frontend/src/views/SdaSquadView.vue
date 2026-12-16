@@ -2,14 +2,12 @@
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
     <!-- Banner {{ bannerPersonilTitle }} -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
+      class="sda-full-bleed print:hidden relative overflow-hidden bg-white text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
-      <!-- Garis Sorot Glassmorphism Atas -->
       <span
-        class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
+        class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 pointer-events-none"
       ></span>
 
-      <!-- Konten -->
       <div
         class="sda-inner relative z-10 min-h-[168px] py-7 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6"
       >
@@ -18,21 +16,21 @@
             <h2
               class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight drop-shadow-sm"
             >
-              SDA Squad
+              {{ bannerPersonilTitle }}
             </h2>
             <p
               class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
             >
-              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+              {{ bannerPersonilSubtitle }}
             </p>
           </div>
         </div>
 
-        <!-- Tombol Tambah Personil -->
+        <!-- Tombol Tambah Personil / Registrasi Akun -->
         <button
           type="button"
           @click="router.push('/squad/tambah')"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white from-white via-slate-700 to-amber-700 hover:from-white hover:via-white hover:to-amber-600 text-slate-900 text-xs font-extrabold border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
             class="w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
@@ -52,7 +50,7 @@
             </svg>
           </div>
 
-          <span>Tambah Personil</span>
+          <span>{{ isPaAccount ? "Registrasi Akun" : "Tambah Personil" }}</span>
         </button>
       </div>
     </section>
@@ -85,27 +83,27 @@
       </div>
     </div>
 
-    <!-- Tabel Personil Full-Bleed Kiri ke Kanan -->
+    <!-- Tabel Personil / Akun Full-Bleed Kiri ke Kanan -->
     <section
       class="sda-full-bleed bg-white/95 backdrop-blur-xl border-y border-sky-200/90 shadow-[0_10px_30px_rgba(6,182,212,0.08)]"
     >
       <!-- Header Tabel & Pencarian Sejajar .sda-inner -->
       <div
-        class="bg-white from-blue-50/95 via-blue-50/95 to-sky-50/95 border-b border-sky-200/80"
+        class="bg-white border-b border-sky-200/80"
       >
         <div
           class="sda-inner py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
             <span
               class="text-xs font-extrabold uppercase tracking-wider text-slate-800"
             >
-              Daftar Personil DPUPR
+              {{ isPaAccount ? "Register Akun Pengelola DPUPR" : "Daftar Personil DPUPR" }}
             </span>
             <span
               class="px-2.5 py-0.5 rounded-full bg-sky-600/10 border border-sky-500/30 text-[10.5px] font-extrabold text-sky-800"
             >
-              {{ filteredSquadList.length }} Personil
+              {{ filteredSquadList.length }} {{ isPaAccount ? "Akun" : "Personil" }}
             </span>
           </div>
 
@@ -151,7 +149,11 @@
                   colspan="7"
                   class="text-center py-12 text-blue-700/75 italic"
                 >
-                  Belum ada data personil yang sesuai.
+                  {{
+                    isPaAccount
+                      ? "Belum ada akun Pejabat Penatausahaan Keuangan, Admin Sekretariat, atau Admin Staf Keuangan yang terdaftar."
+                      : "Belum ada data personil yang sesuai."
+                  }}
                 </td>
               </tr>
               <tr
@@ -246,12 +248,8 @@
 
 <script setup>
 /**
-- Halaman Tabel Personil SDA Squad - DPUPR Kabupaten Karimun
-- Urutan Tabel:
-- - No. 1: Kepala Bidang
-- - No. 2 - 4: 3 Orang Pejabat Fungsional
-- - No. 5 dst.: Tersusun berdasarkan abjad Nama Lengkap
-- Developer ID / Signature: Oultra29
+ * Halaman Tabel Personil / Register Akun - DPUPR Kabupaten Karimun
+ * Developer ID / Signature: Oultra29
  */
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
@@ -262,6 +260,45 @@ const loading = ref(true);
 const errorMessage = ref("");
 const successMessage = ref("");
 const searchQuery = ref("");
+
+const activeUserProfile = (() => {
+  try {
+    return (
+      JSON.parse(
+        localStorage.getItem("user") ||
+          localStorage.getItem("auth_user") ||
+          "{}",
+      ) || {}
+    );
+  } catch {
+    return {};
+  }
+})();
+
+const isPaAccount = computed(() => {
+  const roleUpper = String(
+    activeUserProfile?.role || activeUserProfile?.role_key || "",
+  )
+    .trim()
+    .toUpperCase();
+  if (roleUpper === "PA") return true;
+  const jabText = String(
+    activeUserProfile?.jabatan ||
+      activeUserProfile?.jabatan_kegiatan ||
+      activeUserProfile?.jabatan_struktural ||
+      "",
+  ).toLowerCase();
+  return /pengguna\s*anggaran|\bpa\b|kepala\s*dinas/.test(jabText);
+});
+
+const isPaManagedAccount = (item = {}) => {
+  const combined = `${item?.role || ""} ${item?.role_key || ""} ${item?.jabatan_kegiatan || ""} ${item?.jabatan_struktural || ""} ${item?.nama_lengkap || ""}`.toLowerCase();
+  return (
+    /pejabat\s*penatausahaan\s*keuangan|\bppk[\s-]*(skpd|keuangan)?\b/.test(combined) ||
+    /admin\s*sekretariat|sekretariat/.test(combined) ||
+    /admin\s*staf\s*keuangan|staf\s*keuangan/.test(combined)
+  );
+};
 
 const isKepalaBidang = (jabatan = "") =>
   /kepala\s*bidang|\bkabid\b/i.test(String(jabatan || "").trim());
@@ -281,12 +318,19 @@ const compareNamaAbjad = (a, b) =>
       sensitivity: "base",
     });
 
+const scopedSquadList = computed(() => {
+  if (isPaAccount.value) {
+    return squadList.value.filter((item) => isPaManagedAccount(item));
+  }
+  return squadList.value;
+});
+
 const sortedSquadList = computed(() => {
   const kabid = [];
   const fungsional = [];
   const lainnya = [];
 
-  for (const person of squadList.value) {
+  for (const person of scopedSquadList.value) {
     const jab = person?.jabatan_struktural || "";
     if (isKepalaBidang(jab)) {
       kabid.push(person);
@@ -338,7 +382,6 @@ const fetchSquad = async () => {
           : {}),
       },
     });
-    // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
     const rawText = await response.text();
     let result = null;
     if (rawText && rawText.trim()) {
@@ -349,7 +392,7 @@ const fetchSquad = async () => {
       }
     }
     if (response.ok && result?.success) {
-      squadList.value = result.data;
+      squadList.value = Array.isArray(result.data) ? result.data : [];
     } else {
       errorMessage.value =
         result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
@@ -374,7 +417,6 @@ const handleDelete = async (id, nama) => {
           : {}),
       },
     });
-    // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
     const rawText = await response.text();
     let result = null;
     if (rawText && rawText.trim()) {
@@ -402,22 +444,10 @@ onMounted(() => {
   fetchSquad();
 });
 
-// Developer ID: Oultra29 — Judul banner dinamis sesuai bidang/SOTK user aktif
-const activeUserProfile = (() => {
-  try {
-    return (
-      JSON.parse(
-        localStorage.getItem("user") ||
-          localStorage.getItem("auth_user") ||
-          "{}",
-      ) || {}
-    );
-  } catch {
-    return {};
-  }
-})();
-
 const bannerPersonilTitle = computed(() => {
+  if (isPaAccount.value) {
+    return "Register Akun Pengelola DPUPR";
+  }
   const raw = String(
     activeUserProfile?.sotk_nama ||
       activeUserProfile?.nama_bidang ||
@@ -427,8 +457,8 @@ const bannerPersonilTitle = computed(() => {
       "",
   ).trim();
   const cleaned = raw
-    .replace(/^(pengelola|pptks*kegiatan|kepalas*bidang|staf)s+/i, "")
-    .replace(/^bidangs+/i, "")
+    .replace(/^(pengelola|pptk\s*kegiatan|kepala\s*bidang|staf)\s+/i, "")
+    .replace(/^bidang\s+/i, "")
     .trim();
   if (!cleaned || /sumber daya air/i.test(cleaned)) {
     return "Personil Bidang Sumber Daya Air";
@@ -437,5 +467,12 @@ const bannerPersonilTitle = computed(() => {
     return "Personil Sekretariat";
   }
   return `Personil Bidang ${cleaned}`;
+});
+
+const bannerPersonilSubtitle = computed(() => {
+  if (isPaAccount.value) {
+    return "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang, Admin Sekretariat & Admin Staf Keuangan";
+  }
+  return "Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun";
 });
 </script>

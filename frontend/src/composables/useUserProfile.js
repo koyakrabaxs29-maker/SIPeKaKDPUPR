@@ -1,7 +1,7 @@
 /**
- * Composable Manajemen Profil & Keamanan Akun Pengguna
- * SIPeKaK DPUPR - Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
- * Developer ID / Signature: Oultra29
+- Composable Manajemen Profil & Keamanan Akun Pengguna
+- SIPeKaK DPUPR - Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+- Developer ID / Signature: Oultra29
  */
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -33,6 +33,9 @@ export function useUserProfile() {
     photo: "",
     foto: "",
     jabatan: "",
+    jabatan_struktural: "",
+    jabatan_kegiatan: "",
+    sotk_id: null,
     email: "",
     role: "",
   });
@@ -116,6 +119,20 @@ export function useUserProfile() {
     return profil.whatsapp || profil.no_wa || "-";
   });
 
+  const resolveJabatanValue = (u = {}) => {
+    const candidates = [
+      u.jabatan,
+      u.jabatan_struktural,
+      u.jabatan_kegiatan,
+    ];
+    for (const val of candidates) {
+      if (typeof val === "string" && val.trim() !== "" && val.trim() !== "-") {
+        return val.trim();
+      }
+    }
+    return "";
+  };
+
   const syncFormFromProfil = () => {
     formEdit.nama_lengkap =
       profil.nama_lengkap && profil.nama_lengkap !== "-"
@@ -124,8 +141,8 @@ export function useUserProfile() {
     formEdit.nip = profil.nip && profil.nip !== "-" ? profil.nip : "";
     const wa = profil.whatsapp || profil.no_wa || "";
     formEdit.whatsapp = wa !== "-" ? wa : "";
-    formEdit.jabatan =
-      profil.jabatan && profil.jabatan !== "-" ? profil.jabatan : "";
+    const currentJab = resolveJabatanValue(profil);
+    formEdit.jabatan = currentJab;
     formEdit.email = profil.email && profil.email !== "-" ? profil.email : "";
   };
 
@@ -141,9 +158,22 @@ export function useUserProfile() {
     avatarError.value = false;
     profil.photo = u.photo ?? profil.photo;
     profil.foto = u.foto ?? profil.foto;
-    profil.jabatan = u.jabatan ?? profil.jabatan;
+    profil.jabatan_struktural = u.jabatan_struktural ?? profil.jabatan_struktural;
+    profil.jabatan_kegiatan = u.jabatan_kegiatan ?? profil.jabatan_kegiatan;
+    const resolvedJab = resolveJabatanValue({
+      ...profil,
+      ...u,
+    });
+    if (resolvedJab) {
+      profil.jabatan = resolvedJab;
+    } else if ("jabatan" in u && typeof u.jabatan === "string") {
+      profil.jabatan = u.jabatan.trim();
+    }
+    if ("sotk_id" in u) {
+      profil.sotk_id = u.sotk_id ?? null;
+    }
     profil.email = u.email ?? profil.email;
-    profil.role = u.role ?? profil.role;
+    profil.role = u.role ?? u.role_key ?? profil.role;
   };
 
   const loadUserProfile = async () => {
@@ -194,48 +224,59 @@ export function useUserProfile() {
   const simpanBiodata = async () => {
     saving.value = true;
     try {
+      const trimmedJabatan = formEdit.jabatan.trim();
       const payload = {
         nama_lengkap: formEdit.nama_lengkap.trim(),
         nip: formEdit.nip.trim(),
         whatsapp: formEdit.whatsapp.trim(),
         no_wa: formEdit.whatsapp.trim(),
-        jabatan: formEdit.jabatan.trim(),
+        no_handphone: formEdit.whatsapp.trim(),
+        jabatan: trimmedJabatan,
+        jabatan_struktural: trimmedJabatan,
         email: formEdit.email.trim(),
       };
 
       const token = localStorage.getItem("token");
       const baseURL = import.meta.env.VITE_API_URL || "";
+      let savedServerUser = null;
 
       if (token) {
-        try {
-          const res = await axios.put(`${baseURL}/api/auth/profile`, payload, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "X-Developer-ID": "Oultra29",
-            },
-          });
-          if (res.data?.user || res.data?.data) {
-            applyUserObject(res.data.user || res.data.data);
-          }
-        } catch {
-          // Tetap perbarui state & cache lokal jika route PUT /api/auth/profile belum dibuat
-        }
+        const res = await axios.put(`${baseURL}/api/auth/profile`, payload, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-Developer-ID": "Oultra29",
+          },
+        });
+        savedServerUser = res.data?.user || res.data?.data || null;
       }
 
-      applyUserObject(payload);
+      applyUserObject({
+        ...payload,
+        ...(savedServerUser && typeof savedServerUser === "object" ? savedServerUser : {}),
+      });
+
+      const persistedPatch = {
+        ...payload,
+        ...(savedServerUser && typeof savedServerUser === "object" ? savedServerUser : {}),
+        jabatan: resolveJabatanValue({
+          ...payload,
+          ...(savedServerUser && typeof savedServerUser === "object" ? savedServerUser : {}),
+        }),
+      };
 
       for (const key of STORAGE_KEYS) {
         const existing = localStorage.getItem(key);
         if (existing) {
           try {
             const parsed = JSON.parse(existing);
-            localStorage.setItem(key, JSON.stringify({ ...parsed, ...payload }));
+            localStorage.setItem(key, JSON.stringify({ ...parsed, ...persistedPatch }));
           } catch {
             // Abaikan error parse
           }
         }
       }
 
+      syncFormFromProfil();
       isEditing.value = false;
       showNotif("success", "Data profil pengguna berhasil disimpan.");
     } catch (err) {
@@ -309,10 +350,10 @@ export function useUserProfile() {
   });
 
   return {
-    
     avatarError,
     fallbackAvatarUrl,
-    handleAvatarError,activeTab,
+    handleAvatarError,
+    activeTab,
     isEditing,
     loading,
     saving,

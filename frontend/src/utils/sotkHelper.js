@@ -51,9 +51,25 @@ SOTK_BY_ID.set(5, SOTK_LIST[4]); // Kompatibilitas fallback lama jika ada refere
 const SOTK_BY_CODE = new Map(SOTK_LIST.map((item) => [item.code, item]));
 SOTK_BY_CODE.set("SUMBER_DAYA_AIR", SOTK_LIST[4]);
 
+export function isCrossBidangEntity(entity = {}) {
+  if (!entity || typeof entity !== "object") return false;
+  const roleUpper = String(entity.role || entity.role_key || "").trim().toUpperCase();
+  if (roleUpper === "PA" || roleUpper === "SUPER_ADMIN") return true;
+  const rawSotk = entity.sotk_id ?? entity.sotkId ?? entity.sotk?.id;
+  const hasExplicitSotk = rawSotk !== null && rawSotk !== undefined && String(rawSotk).trim() !== "";
+  const hasBidangText = Boolean(
+    String(entity.sotk_nama || entity.nama_sotk || entity.sotk?.nama || entity.bidang || entity.nama_bidang || "").trim()
+  );
+  return !hasExplicitSotk && !hasBidangText;
+}
+
 export function resolveSotkItem(entity = {}) {
+  if (isCrossBidangEntity(entity)) {
+    return null;
+  }
+
   if (!entity || typeof entity !== "object") {
-    return SOTK_LIST[4]; // Fallback Oultra29: Bidang Sumber Daya Air (ID 11)
+    return SOTK_LIST[4];
   }
 
   const rawCode = String(entity.sotk_kode || entity.kode_sotk || entity.sotk_code || "")
@@ -96,6 +112,7 @@ export function resolveSotkItem(entity = {}) {
 }
 
 export function resolveSotkId(entity = {}) {
+  if (isCrossBidangEntity(entity)) return null;
   const numericId = Number(entity?.sotk_id ?? entity?.sotkId ?? entity?.sotk?.id);
   if (Number.isInteger(numericId) && numericId > 0) {
     return numericId;
@@ -105,11 +122,17 @@ export function resolveSotkId(entity = {}) {
 }
 
 export function resolveSotkLabel(entity = {}) {
+  if (isCrossBidangEntity(entity)) {
+    return "Dinas PUPR Kabupaten Karimun";
+  }
   const item = resolveSotkItem(entity);
   return item ? item.nama : "Bidang Sumber Daya Air";
 }
 
 export function resolveSotkShortLabel(entity = {}) {
+  if (isCrossBidangEntity(entity)) {
+    return "Dinas PUPR";
+  }
   const item = resolveSotkItem(entity);
   return item ? item.singkatan : "Sumber Daya Air";
 }

@@ -5,7 +5,7 @@
 -->
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { resolveSotkLabel } from '../../../utils/sotkHelper'; // Developer ID: Oultra29
+import { isCrossBidangEntity, resolveSotkLabel } from '../../../utils/sotkHelper'; // Developer ID: Oultra29
 import axios from 'axios';
 
 const props = defineProps({
@@ -37,6 +37,7 @@ watch(
 );
 
 const hasCustomPhoto = computed(() => Boolean(props.profil.photo || props.profil.foto));
+const isCrossBidang = computed(() => isCrossBidangEntity(props.profil || {}));
 const activeSotkLabel = computed(() => resolveSotkLabel(props.profil || {})); // Developer ID: Oultra29
 const showImage = computed(() => Boolean(props.avatarUrl) && !imgError.value);
 
@@ -363,7 +364,7 @@ const hapusFotoProfil = async () => {
           Unit Kerja
         </div>
         <div class="text-xs font-extrabold text-slate-900 mt-0.5">{{ activeSotkLabel }}</div>
-        <div class="text-[11px] text-blue-700/80">Dinas PUPR Kabupaten Karimun</div>
+        <div v-if="!isCrossBidang" class="text-[11px] text-blue-700/80">Dinas PUPR Kabupaten Karimun</div>
       </div>
 
       <div class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs flex items-center justify-between">
@@ -388,3 +389,4 @@ const hapusFotoProfil = async () => {
   font-weight: 800;
 }
 </style>
+

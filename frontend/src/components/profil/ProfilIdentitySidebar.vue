@@ -5,7 +5,7 @@
 -->
 <script setup>
 import { computed, ref, watch } from "vue";
-import { resolveSotkLabel } from '../../utils/sotkHelper'; // Developer ID: Oultra29
+import { isCrossBidangEntity, resolveSotkLabel } from "../../utils/sotkHelper"; // Developer ID: Oultra29
 
 const props = defineProps({
   profil: { type: Object, required: true },
@@ -27,9 +27,11 @@ watch(
 
 const showImage = computed(() => Boolean(props.avatarUrl) && !imgError.value);
 
+const isCrossBidang = computed(() => isCrossBidangEntity(props.profil || {}));
+const activeSotkLabel = computed(() => resolveSotkLabel(props.profil || {}));
+
 const initials = computed(() => {
   const clean = String(props.namaTampil || props.profil?.nama || "SDA").trim();
-const activeSotkLabel = computed(() => resolveSotkLabel(props.profil || {})); // Developer ID: Oultra29
   const parts = clean.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "SDA";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -95,7 +97,10 @@ const activeSotkLabel = computed(() => resolveSotkLabel(props.profil || {})); //
         <div class="text-xs font-extrabold text-slate-900 mt-0.5">
           {{ activeSotkLabel }}
         </div>
-        <div class="text-[11px] text-blue-700/80">
+        <div
+          v-if="!isCrossBidang"
+          class="text-[11px] text-blue-700/80"
+        >
           Dinas PUPR Kabupaten Karimun
         </div>
       </div>

@@ -42,9 +42,11 @@ const actorRoleKey = computed(() => {
     currentUser.value?.role || currentUser.value?.role_key || "",
   ).toUpperCase();
   if (rawRole === "SUPER_ADMIN") return "SUPER_ADMIN";
+  if (rawRole === "PA") return "PA";
   if (rawRole === "ADMIN_BIDANG") return "ADMIN_BIDANG";
   const text = String(
-    currentUser.value?.jabatan_kegiatan ||
+    currentUser.value?.jabatan ||
+      currentUser.value?.jabatan_kegiatan ||
       currentUser.value?.jabatan_struktural ||
       "",
   ).toLowerCase();
@@ -55,18 +57,22 @@ const actorRoleKey = computed(() => {
   ) {
     return "SUPER_ADMIN";
   }
+  if (/pengguna\s*anggaran|\bpa\b|kepala\s*dinas/.test(text)) {
+    return "PA";
+  }
   if (/admin\s*bidang|admin\s*sotk/.test(text)) return "ADMIN_BIDANG";
   return rawRole || "ADMIN_BIDANG";
 });
 
 const isSuperAdmin = computed(() => actorRoleKey.value === "SUPER_ADMIN");
-const actorSotkId = computed(() => resolveSotkId(currentUser.value) || 5);
+const isPaActor = computed(() => actorRoleKey.value === "PA");
+const actorSotkId = computed(() => resolveSotkId(currentUser.value) || 1);
 
 const form = reactive({
   nama_lengkap: "",
   nip: "",
-  role_key: "STAF_KEUANGAN",
-  sotk_id: 5,
+  role_key: "PPK_KEUANGAN",
+  sotk_id: 1,
   jabatan_struktural: "",
   jabatan_kegiatan: "",
   no_handphone: "",
@@ -74,47 +80,80 @@ const form = reactive({
 });
 
 const roleChoices = computed(() => {
-  if (isSuperAdmin.value) {
-    return [
+  if (isPaActor.value || isSuperAdmin.value) {
+    const paChoices = [
       {
-        key: "ADMIN_BIDANG",
-        label: "Admin Bidang (Per SOTK)",
-        defaultJabatan: "Admin Bidang",
-        defaultStruktural: "",
+        key: "PPK_KEUANGAN",
+        label: "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang",
+        defaultJabatan: "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang",
+        defaultStruktural: "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang",
+        defaultSotkId: 1,
       },
       {
-        key: "PA",
-        label: "Kepala Dinas / Pengguna Anggaran (PA)",
-        defaultJabatan: "Pengguna Anggaran (PA)",
-        defaultStruktural:
-          "Kepala Dinas Pekerjaan Umum dan Penataan Ruang",
+        key: "ADMIN_SEKRETARIAT",
+        label: "Admin Sekretariat",
+        defaultJabatan: "Admin Sekretariat",
+        defaultStruktural: "Sekretariat DPUPR",
+        defaultSotkId: 1,
+      },
+      {
+        key: "ADMIN_STAF_KEUANGAN",
+        label: "Admin Staf Keuangan",
+        defaultJabatan: "Admin Staf Keuangan",
+        defaultStruktural: "Staf Keuangan DPUPR",
+        defaultSotkId: 1,
       },
     ];
+    if (isSuperAdmin.value) {
+      return [
+        ...paChoices,
+        {
+          key: "ADMIN_BIDANG",
+          label: "Admin Bidang (Per SOTK)",
+          defaultJabatan: "Admin Bidang",
+          defaultStruktural: "",
+          defaultSotkId: SOTK_LIST[0]?.id || 1,
+        },
+        {
+          key: "PA",
+          label: "Kepala Dinas / Pengguna Anggaran (PA)",
+          defaultJabatan: "Pengguna Anggaran (PA)",
+          defaultStruktural: "Kepala Dinas Pekerjaan Umum dan Penataan Ruang",
+          defaultSotkId: null,
+        },
+      ];
+    }
+    return paChoices;
   }
+
   return [
     {
       key: "KPA",
       label: "Kuasa Pengguna Anggaran (KPA)",
       defaultJabatan: "Kuasa Pengguna Anggaran (KPA)",
       defaultStruktural: "",
+      defaultSotkId: actorSotkId.value,
     },
     {
       key: "PPK",
       label: "Pejabat Pembuat Komitmen (PPK)",
       defaultJabatan: "Pejabat Pembuat Komitmen (PPK)",
       defaultStruktural: "",
+      defaultSotkId: actorSotkId.value,
     },
     {
       key: "PPTK",
       label: "Pejabat Pelaksana Teknis Kegiatan (PPTK)",
       defaultJabatan: "Pejabat Pelaksana Teknis Kegiatan (PPTK)",
       defaultStruktural: "",
+      defaultSotkId: actorSotkId.value,
     },
     {
       key: "STAF_KEUANGAN",
       label: "Staf Keuangan Bidang",
       defaultJabatan: "Staf Keuangan Bidang",
       defaultStruktural: "",
+      defaultSotkId: actorSotkId.value,
     },
   ];
 });
@@ -122,6 +161,9 @@ const roleChoices = computed(() => {
 const isPaRole = computed(() => form.role_key === "PA");
 
 const jabatanStrukturalOptions = [
+  "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang",
+  "Admin Sekretariat",
+  "Admin Staf Keuangan",
   "Kepala Dinas Pekerjaan Umum dan Penataan Ruang",
   "Sekretaris DPUPR",
   "Kepala Bidang DPUPR",
@@ -133,6 +175,9 @@ const jabatanStrukturalOptions = [
 ];
 
 const jabatanKegiatanOptions = [
+  "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang",
+  "Admin Sekretariat",
+  "Admin Staf Keuangan",
   "Pengguna Anggaran (PA)",
   "Admin Bidang",
   "Kuasa Pengguna Anggaran (KPA)",
@@ -156,10 +201,10 @@ const applyRoleDefaults = (forceJabatan = false) => {
   }
   if (form.role_key === "PA") {
     form.sotk_id = null;
-  } else if (!isSuperAdmin.value) {
+  } else if (isPaActor.value || isSuperAdmin.value) {
+    form.sotk_id = chosen?.defaultSotkId || form.sotk_id || SOTK_LIST[0]?.id || 1;
+  } else {
     form.sotk_id = actorSotkId.value;
-  } else if (!form.sotk_id) {
-    form.sotk_id = SOTK_LIST[0]?.id || 1;
   }
 };
 
@@ -178,17 +223,32 @@ const populateForm = (data = {}) => {
   form.nama_lengkap = data.nama_lengkap || "";
   form.nip = data.nip || "";
   const resolved = resolveSotkId(data);
+  const combined = `${data.jabatan_kegiatan || ""} ${data.jabatan_struktural || ""} ${data.role || ""} ${data.role_key || ""}`.toLowerCase();
   const isPaData =
-    /pengguna\s*anggaran|\bpa\b|kepala\s*dinas/i.test(
-      `${data.jabatan_kegiatan || ""} ${data.jabatan_struktural || ""} ${data.role || ""}`,
-    ) && !resolved;
-  form.role_key = isPaData
-    ? "PA"
-    : data.role_key ||
-      (/admin\s*bidang/i.test(data.jabatan_kegiatan || "")
-        ? "ADMIN_BIDANG"
-        : form.role_key);
-  form.sotk_id = form.role_key === "PA" ? null : isSuperAdmin.value ? resolved || 1 : actorSotkId.value;
+    /pengguna\s*anggaran|\bpa\b|kepala\s*dinas/.test(combined) &&
+    !/pejabat\s*penatausahaan\s*keuangan/.test(combined) &&
+    !resolved;
+
+  if (isPaData) {
+    form.role_key = "PA";
+  } else if (/pejabat\s*penatausahaan\s*keuangan|\bppk[\s-]*(skpd|keuangan)?\b/.test(combined)) {
+    form.role_key = "PPK_KEUANGAN";
+  } else if (/admin\s*sekretariat|sekretariat/.test(combined)) {
+    form.role_key = "ADMIN_SEKRETARIAT";
+  } else if (/admin\s*staf\s*keuangan|staf\s*keuangan/.test(combined)) {
+    form.role_key = "ADMIN_STAF_KEUANGAN";
+  } else {
+    form.role_key =
+      data.role_key ||
+      (/admin\s*bidang/i.test(data.jabatan_kegiatan || "") ? "ADMIN_BIDANG" : form.role_key);
+  }
+
+  form.sotk_id =
+    form.role_key === "PA"
+      ? null
+      : isPaActor.value || isSuperAdmin.value
+        ? resolved || 1
+        : actorSotkId.value;
   form.jabatan_struktural = data.jabatan_struktural || "";
   form.jabatan_kegiatan = data.jabatan_kegiatan || "";
   form.no_handphone = data.no_handphone || "";
@@ -265,7 +325,7 @@ const handleSubmit = async () => {
   const finalSotkId =
     form.role_key === "PA"
       ? null
-      : isSuperAdmin.value
+      : isPaActor.value || isSuperAdmin.value
         ? Number(form.sotk_id)
         : actorSotkId.value;
 
@@ -278,7 +338,7 @@ const handleSubmit = async () => {
   const finalJabatanKegiatan =
     form.jabatan_kegiatan.trim() ||
     chosenRoleObj?.defaultJabatan ||
-    "Staf Keuangan Bidang";
+    "Admin Staf Keuangan";
 
   const payload = {
     nama_lengkap: form.nama_lengkap.trim(),
@@ -355,13 +415,19 @@ onMounted(() => {
               {{
                 isEditMode
                   ? "Edit Personil / Akun"
-                  : "Tambah Personil / Akun"
+                  : isPaActor
+                    ? "Registrasi Akun Pengelola DPUPR"
+                    : "Tambah Personil / Akun"
               }}
             </h2>
             <p
               class="font-extrabold text-md sm:text-md text-slate-900 leading-relaxed"
             >
-              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+              {{
+                isPaActor
+                  ? "Pejabat Penatausahaan Keuangan Dinas Pekerjaan Umum dan Penataan Ruang, Admin Sekretariat & Admin Staf Keuangan"
+                  : "Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun"
+              }}
             </p>
           </div>
         </div>
@@ -463,7 +529,7 @@ onMounted(() => {
                 v-model="form.nama_lengkap"
                 type="text"
                 required
-                placeholder="Contoh: Kepala Dinas PUPR Kabupaten Karimun"
+                placeholder="Contoh: Nama Pejabat / Admin Pengelola"
                 class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
             </div>
@@ -479,6 +545,7 @@ onMounted(() => {
                 id="nip"
                 v-model="form.nip"
                 type="text"
+                required
                 placeholder="Contoh: 197001012000011001"
                 class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold placeholder-teal-600/45 focus:outline-none transition border-slate-300 text-slate-900"
               />
@@ -510,11 +577,11 @@ onMounted(() => {
                 v-if="isPaRole"
                 type="text"
                 readonly
-                value="Semua Bidang / Lintas SOTK (PA)"
+                value="Dinas PUPR Kabupaten Karimun (PA)"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-bold text-slate-700 cursor-not-allowed"
               />
               <select
-                v-else-if="isSuperAdmin"
+                v-else-if="isPaActor || isSuperAdmin"
                 v-model.number="form.sotk_id"
                 class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
               >
@@ -583,7 +650,7 @@ onMounted(() => {
                 v-model="form.jabatan_kegiatan"
                 list="list-jabatan-kegiatan"
                 type="text"
-                placeholder="Contoh: Pengguna Anggaran (PA) / Admin Bidang"
+                placeholder="Contoh: Pejabat Penatausahaan Keuangan / Admin Sekretariat / Admin Staf Keuangan"
                 class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
               <datalist id="list-jabatan-kegiatan">
@@ -653,7 +720,7 @@ onMounted(() => {
                     ? "Menyimpan..."
                     : isEditMode
                       ? "Simpan Perubahan"
-                      : "Simpan Akun"
+                      : "Simpan & Daftarkan Akun"
                 }}
               </span>
             </button>
@@ -663,13 +730,3 @@ onMounted(() => {
     </div>
   </div>
 </template>
-
-<style scoped>
-/* === OULTRA29_PEMBAYARAN_INPUT_EXTRABOLD === */
-[data-page="input-pembayaran"] h1,
-[data-page="input-pembayaran"] p,
-[data-page="input-pembayaran"] button,
-[data-page="input-pembayaran"] span {
-  font-weight: 800;
-}
-</style>
