@@ -64,7 +64,7 @@ const handleImported = () => {
               Rekapitulasi Kegiatan
             </h2>
             <p
-              class="font-extrabold text-sm sm:text-base text-slate-900 leading-relaxed"
+              class="font-normal text-md sm:text-base text-slate-900 leading-relaxed"
             >
               Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
             </p>
@@ -111,7 +111,7 @@ const handleImported = () => {
           :class="[
  'relative group flex-1 inline-flex items-center justify-center space-x-2.5 px-6 py-2.5 rounded-xl text-xs font-normal tracking-wide uppercase transition-all duration-300 cursor-pointer select-none active:scale-[0.98]',
  activeTab === 'perencanaan'
- ? 'bg-transparent bg-transparent bg-transparent text-slate-900 border border-blue-500 shadow-none'
+ ? 'bg-transparent text-slate-900 border border-blue-500 shadow-none'
  : 'text-slate-700 hover:text-slate-900 bg-transparent border border-transparent',
  ]"
         >
@@ -124,7 +124,7 @@ const handleImported = () => {
           :class="[
  'relative group flex-1 inline-flex items-center justify-center space-x-2.5 px-6 py-2.5 rounded-xl text-xs font-normal tracking-wide uppercase transition-all duration-300 cursor-pointer select-none active:scale-[0.98]',
  activeTab === 'pengawasan'
- ? 'bg-transparent bg-transparent bg-transparent text-slate-900 border border-blue-500 shadow-none'
+ ? 'bg-transparent text-slate-900 border border-blue-500 shadow-none'
  : 'text-slate-700 hover:text-slate-900 bg-transparent border border-transparent',
  ]"
         >
@@ -137,7 +137,7 @@ const handleImported = () => {
           :class="[
  'relative group flex-1 inline-flex items-center justify-center space-x-2.5 px-6 py-2.5 rounded-xl text-xs font-normal tracking-wide uppercase transition-all duration-300 cursor-pointer select-none active:scale-[0.98]',
  activeTab === 'konstruksi'
- ? 'bg-transparent bg-transparent bg-transparent text-slate-900 border border-blue-500 shadow-none'
+ ? 'bg-transparent text-slate-900 border border-blue-500 shadow-none'
  : 'text-slate-700 hover:text-slate-900 bg-transparent border border-transparent',
  ]"
         >

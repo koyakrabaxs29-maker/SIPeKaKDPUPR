@@ -4,16 +4,10 @@
     <section
       class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
-      <!-- Overlay Gradien Air Segar -->
-
-      <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
         class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
       ></span>
-
-      <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
 
       <!-- Konten -->
       <div
@@ -21,7 +15,6 @@
       >
         <div class="flex items-start gap-4 max-w-3xl">
           <div class="space-y-2">
-
             <h2
               class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight drop-shadow-sm"
             >
@@ -30,7 +23,7 @@
             <p
               class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
             >
-              DPUPR Kabupaten Karimun
+              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
             </p>
           </div>
         </div>
@@ -205,8 +198,18 @@
                       aria-label="Edit Personil"
                       class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition cursor-pointer active:scale-95"
                     >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
                       </svg>
                     </button>
                     <button
@@ -216,8 +219,18 @@
                       aria-label="Hapus Personil"
                       class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer active:scale-95"
                     >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -318,9 +331,14 @@ const fetchSquad = async () => {
   try {
     loading.value = true;
     const response = await fetch("/api/squad", {
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {}),
+      },
     });
-        // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
+    // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
     const rawText = await response.text();
     let result = null;
     if (rawText && rawText.trim()) {
@@ -333,7 +351,8 @@ const fetchSquad = async () => {
     if (response.ok && result?.success) {
       squadList.value = result.data;
     } else {
-      errorMessage.value = result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
+      errorMessage.value =
+        result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
     }
   } catch (err) {
     console.error("[Oultra29] Fetch Squad Error:", err);
@@ -348,9 +367,14 @@ const handleDelete = async (id, nama) => {
   try {
     const response = await fetch(`/api/squad/${id}`, {
       method: "DELETE",
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {}),
+      },
     });
-        // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
+    // Developer ID: Oultra29 — Parse respons dengan aman agar tidak gagal pada body kosong/non-JSON
     const rawText = await response.text();
     let result = null;
     if (rawText && rawText.trim()) {
@@ -364,7 +388,9 @@ const handleDelete = async (id, nama) => {
       successMessage.value = `Personil "${nama}" berhasil dihapus.`;
       fetchSquad();
     } else {
-      errorMessage.value = result?.message || `Gagal menghapus personil (HTTP ${response.status}).`;
+      errorMessage.value =
+        result?.message ||
+        `Gagal menghapus personil (HTTP ${response.status}).`;
     }
   } catch (err) {
     console.error("[Oultra29] Delete Squad Error:", err);
@@ -379,7 +405,13 @@ onMounted(() => {
 // Developer ID: Oultra29 — Judul banner dinamis sesuai bidang/SOTK user aktif
 const activeUserProfile = (() => {
   try {
-    return JSON.parse(localStorage.getItem('user') || localStorage.getItem('auth_user') || '{}') || {};
+    return (
+      JSON.parse(
+        localStorage.getItem("user") ||
+          localStorage.getItem("auth_user") ||
+          "{}",
+      ) || {}
+    );
   } catch {
     return {};
   }
@@ -388,26 +420,22 @@ const activeUserProfile = (() => {
 const bannerPersonilTitle = computed(() => {
   const raw = String(
     activeUserProfile?.sotk_nama ||
-    activeUserProfile?.nama_bidang ||
-    activeUserProfile?.bidang ||
-    activeUserProfile?.jabatan_kegiatan ||
-    activeUserProfile?.jabatan_struktural ||
-    ''
+      activeUserProfile?.nama_bidang ||
+      activeUserProfile?.bidang ||
+      activeUserProfile?.jabatan_kegiatan ||
+      activeUserProfile?.jabatan_struktural ||
+      "",
   ).trim();
   const cleaned = raw
-    .replace(/^(pengelola|pptks*kegiatan|kepalas*bidang|staf)s+/i, '')
-    .replace(/^bidangs+/i, '')
+    .replace(/^(pengelola|pptks*kegiatan|kepalas*bidang|staf)s+/i, "")
+    .replace(/^bidangs+/i, "")
     .trim();
   if (!cleaned || /sumber daya air/i.test(cleaned)) {
-    return 'Personil Bidang Sumber Daya Air';
+    return "Personil Bidang Sumber Daya Air";
   }
   if (/sekretariat/i.test(cleaned)) {
-    return 'Personil Sekretariat';
+    return "Personil Sekretariat";
   }
   return `Personil Bidang ${cleaned}`;
 });
-
-
 </script>
-
-

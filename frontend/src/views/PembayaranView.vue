@@ -9,16 +9,10 @@
     <section
       class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
-      <!-- Overlay Gradien Air Segar -->
-
-      <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
         class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
       ></span>
-
-      <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
 
       <!-- Konten -->
       <div
@@ -34,7 +28,7 @@
             <p
               class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
             >
-              DPUPR Kabupaten Karimun Kabupaten Karimun
+              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
             </p>
           </div>
         </div>
@@ -156,7 +150,7 @@ const dokumenList = [
 const ACTIVE_DOC_STORAGE_KEY = "sipekak_pembayaran_active_doc_id";
 const savedDocId = sessionStorage.getItem(ACTIVE_DOC_STORAGE_KEY);
 const activeDocId = ref(
-  dokumenList.some((d) => d.id === savedDocId) ? savedDocId : "bakp"
+  dokumenList.some((d) => d.id === savedDocId) ? savedDocId : "bakp",
 );
 watch(activeDocId, (newId) => {
   if (newId) {
@@ -235,6 +229,3 @@ onMounted(() => {
   fetchData();
 });
 </script>
-
-
-

@@ -6,7 +6,11 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import { SOTK_LIST, resolveSotkId, resolveSotkLabel } from "../utils/sotkHelper";
+import {
+  SOTK_LIST,
+  resolveSotkId,
+  resolveSotkLabel,
+} from "../utils/sotkHelper";
 
 const router = useRouter();
 const route = useRoute();
@@ -22,18 +26,35 @@ const successMessage = ref("");
 
 const currentUser = computed(() => {
   try {
-    return JSON.parse(localStorage.getItem("user") || localStorage.getItem("auth_user") || "{}") || {};
+    return (
+      JSON.parse(
+        localStorage.getItem("user") ||
+          localStorage.getItem("auth_user") ||
+          "{}",
+      ) || {}
+    );
   } catch {
     return {};
   }
 });
 
 const actorRoleKey = computed(() => {
-  const rawRole = String(currentUser.value?.role || currentUser.value?.role_key || "").toUpperCase();
+  const rawRole = String(
+    currentUser.value?.role || currentUser.value?.role_key || "",
+  ).toUpperCase();
   if (rawRole === "SUPER_ADMIN") return "SUPER_ADMIN";
   if (rawRole === "ADMIN_BIDANG") return "ADMIN_BIDANG";
-  const text = String(currentUser.value?.jabatan_kegiatan || currentUser.value?.jabatan_struktural || "").toLowerCase();
-  if (/super\s*admin|admin\s*(utama|sistem|aplikasi)|administrator(\s*sistem)?/.test(text)) return "SUPER_ADMIN";
+  const text = String(
+    currentUser.value?.jabatan_kegiatan ||
+      currentUser.value?.jabatan_struktural ||
+      "",
+  ).toLowerCase();
+  if (
+    /super\s*admin|admin\s*(utama|sistem|aplikasi)|administrator(\s*sistem)?/.test(
+      text,
+    )
+  )
+    return "SUPER_ADMIN";
   if (/admin\s*bidang|admin\s*sotk/.test(text)) return "ADMIN_BIDANG";
   return rawRole || "ADMIN_BIDANG";
 });
@@ -55,15 +76,39 @@ const form = reactive({
 const roleChoices = computed(() => {
   if (isSuperAdmin.value) {
     return [
-      { key: "ADMIN_BIDANG", label: "Admin Bidang", defaultJabatan: "Admin Bidang" },
-      { key: "PA", label: "Pengguna Anggaran (PA)", defaultJabatan: "Pengguna Anggaran (PA)" },
+      {
+        key: "ADMIN_BIDANG",
+        label: "Admin Bidang",
+        defaultJabatan: "Admin Bidang",
+      },
+      {
+        key: "PA",
+        label: "Pengguna Anggaran (PA)",
+        defaultJabatan: "Pengguna Anggaran (PA)",
+      },
     ];
   }
   return [
-    { key: "KPA", label: "Kuasa Pengguna Anggaran (KPA)", defaultJabatan: "Kuasa Pengguna Anggaran (KPA)" },
-    { key: "PPK", label: "Pejabat Pembuat Komitmen (PPK)", defaultJabatan: "Pejabat Pembuat Komitmen (PPK)" },
-    { key: "PPTK", label: "Pejabat Pelaksana Teknis Kegiatan (PPTK)", defaultJabatan: "Pejabat Pelaksana Teknis Kegiatan (PPTK)" },
-    { key: "STAF_KEUANGAN", label: "Staf Keuangan Bidang", defaultJabatan: "Staf Keuangan Bidang" },
+    {
+      key: "KPA",
+      label: "Kuasa Pengguna Anggaran (KPA)",
+      defaultJabatan: "Kuasa Pengguna Anggaran (KPA)",
+    },
+    {
+      key: "PPK",
+      label: "Pejabat Pembuat Komitmen (PPK)",
+      defaultJabatan: "Pejabat Pembuat Komitmen (PPK)",
+    },
+    {
+      key: "PPTK",
+      label: "Pejabat Pelaksana Teknis Kegiatan (PPTK)",
+      defaultJabatan: "Pejabat Pelaksana Teknis Kegiatan (PPTK)",
+    },
+    {
+      key: "STAF_KEUANGAN",
+      label: "Staf Keuangan Bidang",
+      defaultJabatan: "Staf Keuangan Bidang",
+    },
   ];
 });
 
@@ -110,7 +155,9 @@ const fetchPersonilDetail = async () => {
     const resDetail = await fetch(`/api/squad/${squadId.value}`, {
       headers: {
         "X-Developer": "Oultra29",
-        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {}),
       },
     });
 
@@ -129,19 +176,27 @@ const fetchPersonilDetail = async () => {
     const resList = await fetch("/api/squad", {
       headers: {
         "X-Developer": "Oultra29",
-        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {}),
       },
     });
     const listResult = await resList.json();
-    if ((listResult.success || listResult.status === "success") && Array.isArray(listResult.data)) {
-      const found = listResult.data.find((item) => String(item.id) === String(squadId.value));
+    if (
+      (listResult.success || listResult.status === "success") &&
+      Array.isArray(listResult.data)
+    ) {
+      const found = listResult.data.find(
+        (item) => String(item.id) === String(squadId.value),
+      );
       if (found) {
         populateForm(found);
       } else {
         errorMessage.value = "Data personil / akun tidak ditemukan.";
       }
     } else {
-      errorMessage.value = listResult.message || "Gagal memuat detail personil / akun.";
+      errorMessage.value =
+        listResult.message || "Gagal memuat detail personil / akun.";
     }
   } catch (err) {
     console.error("[Oultra29] Fetch Detail Squad Error:", err);
@@ -155,8 +210,13 @@ const handleSubmit = async () => {
   errorMessage.value = "";
   successMessage.value = "";
 
-  if (!form.nama_lengkap.trim() || !form.nip.trim() || !form.jabatan_struktural.trim()) {
-    errorMessage.value = "Nama lengkap, NIP, dan jabatan struktural wajib diisi.";
+  if (
+    !form.nama_lengkap.trim() ||
+    !form.nip.trim() ||
+    !form.jabatan_struktural.trim()
+  ) {
+    errorMessage.value =
+      "Nama lengkap, NIP, dan jabatan struktural wajib diisi.";
     return;
   }
 
@@ -165,9 +225,14 @@ const handleSubmit = async () => {
     return;
   }
 
-  const finalSotkId = isSuperAdmin.value ? Number(form.sotk_id) : actorSotkId.value;
+  const finalSotkId = isSuperAdmin.value
+    ? Number(form.sotk_id)
+    : actorSotkId.value;
   const chosenRoleObj = roleChoices.value.find((c) => c.key === form.role_key);
-  const finalJabatanKegiatan = form.jabatan_kegiatan.trim() || chosenRoleObj?.defaultJabatan || "Staf Keuangan Bidang";
+  const finalJabatanKegiatan =
+    form.jabatan_kegiatan.trim() ||
+    chosenRoleObj?.defaultJabatan ||
+    "Staf Keuangan Bidang";
 
   const payload = {
     nama_lengkap: form.nama_lengkap.trim(),
@@ -182,7 +247,9 @@ const handleSubmit = async () => {
 
   try {
     submitting.value = true;
-    const url = isEditMode.value ? `/api/squad/${squadId.value}` : "/api/auth/register";
+    const url = isEditMode.value
+      ? `/api/squad/${squadId.value}`
+      : "/api/auth/register";
     const method = isEditMode.value ? "PUT" : "POST";
 
     const response = await fetch(url, {
@@ -190,7 +257,9 @@ const handleSubmit = async () => {
       headers: {
         "Content-Type": "application/json",
         "X-Developer": "Oultra29",
-        ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}),
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {}),
       },
       body: JSON.stringify(payload),
     });
@@ -200,7 +269,8 @@ const handleSubmit = async () => {
       successMessage.value = result.message || "Data akun berhasil disimpan.";
       setTimeout(() => router.push("/squad"), 600);
     } else {
-      errorMessage.value = result.message || `Gagal menyimpan akun (HTTP ${response.status}).`;
+      errorMessage.value =
+        result.message || `Gagal menyimpan akun (HTTP ${response.status}).`;
     }
   } catch (err) {
     console.error("[Oultra29] Submit Squad Account Error:", err);
@@ -217,21 +287,18 @@ onMounted(() => {
 </script>
 
 <template>
-  <div data-developer-id="Oultra29" class="font-extrabold w-full space-y-6 pb-12">
+  <div
+    data-developer-id="Oultra29"
+    class="font-extrabold w-full space-y-6 pb-12"
+  >
     <!-- Banner Header Halaman Form SDA Squad -->
     <section
       class="font-extrabold sda-full-bleed print:hidden relative overflow-hidden bg-white text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
     >
-      <!-- Overlay Gradien Air Segar -->
-
-      <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
         class="font-extrabold absolute inset-x-0 top-0 h-px bg-white border border-slate-200 pointer-events-none"
       ></span>
-
-      <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
 
       <!-- Konten -->
       <div
@@ -253,7 +320,7 @@ onMounted(() => {
             <p
               class="font-extrabold text-md sm:text-md text-slate-900 leading-relaxed"
             >
-              DPUPR Kabupaten Karimun
+              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
             </p>
           </div>
         </div>
@@ -318,14 +385,16 @@ onMounted(() => {
     <!-- Form Utama Personil SDA Squad -->
     <div class="sda-inner">
       <div
-        class="max-w-4xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-sky-200/90 shadow-[0_12px_34px_rgba(6,182,212,0.10)] overflow-hidden"
+        class="max-w-4xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border/90 shadow-[0_12px_34px_rgba(6,182,212,0.10)] overflow-hidden"
       >
         <!-- Header Card -->
         <div
-          class="px-6 py-4 bg-white border-b border-sky-200/80 flex items-center justify-between gap-3"
+          class="px-6 py-4 bg-white border-b/80 flex items-center justify-between gap-3"
         >
           <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-200"></span>
+            <span
+              class="w-2.5 h-2.5 rounded-full bg-white border border-slate-200"
+            ></span>
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
               Formulir Biodata SDA Squad
             </h3>
@@ -359,7 +428,7 @@ onMounted(() => {
                 type="text"
                 required
                 placeholder="Contoh: Ir. Budi Santoso, S.T., M.T."
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
             </div>
 
@@ -376,17 +445,19 @@ onMounted(() => {
                 v-model="form.nip"
                 type="text"
                 placeholder="Contoh: 19850412 201001 1 009 (atau - untuk Non-ASN)"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-sky-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300 text-slate-900"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold placeholder-teal-600/45 focus:outline-none transition border-slate-300 text-slate-900"
               />
             </div>
             <div class="space-y-2">
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              <label
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
+              >
                 Peran Akun
               </label>
               <select
                 v-model="form.role_key"
                 @change="syncRoleDefaults"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
               >
                 <option v-for="rc in roleChoices" :key="rc.key" :value="rc.key">
                   {{ rc.label }}
@@ -395,13 +466,15 @@ onMounted(() => {
             </div>
 
             <div class="space-y-2">
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              <label
+                class="block text-xs font-extrabold uppercase tracking-wider text-slate-800"
+              >
                 Bidang / SOTK
               </label>
               <select
                 v-if="isSuperAdmin"
                 v-model.number="form.sotk_id"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border text-sm font-semibold text-slate-900 focus:outline-none focus:border-sky-500"
               >
                 <option v-for="s in SOTK_LIST" :key="s.id" :value="s.id">
                   #{{ s.id }} - {{ s.nama }}
@@ -416,7 +489,6 @@ onMounted(() => {
               />
             </div>
 
-
             <!-- No Handphone -->
             <div class="space-y-1.5">
               <label
@@ -430,7 +502,7 @@ onMounted(() => {
                 v-model="form.no_handphone"
                 type="tel"
                 placeholder="Contoh: 081270001234"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-mono font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
             </div>
 
@@ -448,7 +520,7 @@ onMounted(() => {
                 list="list-jabatan-struktural"
                 type="text"
                 placeholder="Pilih atau ketik jabatan struktural..."
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
               <datalist id="list-jabatan-struktural">
                 <option
@@ -477,7 +549,7 @@ onMounted(() => {
                 list="list-jabatan-kegiatan"
                 type="text"
                 placeholder="Contoh: PPTK / Direksi Lapangan / Staf"
-                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
+                class="w-full px-4 py-2.5 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
               />
               <datalist id="list-jabatan-kegiatan">
                 <option
@@ -509,30 +581,31 @@ onMounted(() => {
                       ? 'Kosongkan jika tidak ingin mengubah password...'
                       : 'Masukkan password untuk login personil (wajib diisi)...'
                   "
-                  class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
+                  class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold text-slate-900 placeholder-teal-600/45 focus:outline-none transition border-slate-300"
                 />
                 <button
                   type="button"
                   @click="showPassword = !showPassword"
-                  class="unstyled-btn absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-slate-700 transition cursor-pointer"
+                  class="unstyled-btn absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border text-[11px] font-bold text-slate-700 transition cursor-pointer"
                 >
                   {{ showPassword ? "Sembunyikan" : "Lihat" }}
                 </button>
               </div>
               <p class="text-[11px] text-blue-700/75">
-                Digunakan personil bersama NIP untuk masuk ke sistem SIPeKaK DPUPR.
+                Digunakan personil bersama NIP untuk masuk ke sistem SIPeKaK
+                DPUPR.
               </p>
             </div>
           </div>
 
           <!-- Tombol Aksi -->
           <div
-            class="pt-5 border-t border-sky-200/80 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
+            class="pt-5 border-t/80 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
           >
             <button
               type="button"
               @click="router.push('/squad')"
-              class="px-5 py-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-slate-700 border border-sky-200 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
+              class="px-5 py-2.5 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-slate-700 border text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
             >
               Batal
             </button>
