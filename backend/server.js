@@ -98,6 +98,12 @@ const accessLogRoutes = require('./routes/accessLogRoutes'); // [Oultra29]
 // [Oultra29] Pemisahan tugas SuperAdmin (keamanan & diagnostik sistem)
 const { blockSuperAdminFromOperational, getSystemHealthForSuperAdmin } = require('./middleware/superAdminGuard');
 
+// [Oultra29] Endpoint diagnostik kesehatan sistem khusus SuperAdmin
+app.get('/api/system-health', verifyToken, getSystemHealthForSuperAdmin);
+
+// [Oultra29] Blokir SuperAdmin pada rute operasional (Separation of Duties)
+app.use(['/api/kegiatan', '/api/pembayaran', '/api/personil', '/api/squad'], verifyToken, blockSuperAdminFromOperational);
+
 app.use('/api/auth', authRoutes);
 app.use('/api/squad', verifyToken, squadRoutes);
 app.use('/api/kegiatan', verifyToken, kegiatanRoutes);
@@ -198,8 +204,3 @@ process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 
 
-// [Oultra29] Endpoint diagnostik kesehatan sistem khusus SuperAdmin
-app.get('/api/system-health', verifyToken, getSystemHealthForSuperAdmin);
-
-// [Oultra29] Blokir SuperAdmin pada rute operasional (Separation of Duties)
-app.use(['/api/kegiatan', '/api/pembayaran', '/api/personil'], verifyToken, blockSuperAdminFromOperational);
