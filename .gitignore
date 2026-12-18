@@ -11,3 +11,4 @@ npm-debug.log*
 # Developer ID: Oultra29
 backups/
 **/backups/
+backend/uploads/*
