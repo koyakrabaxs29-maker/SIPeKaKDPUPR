@@ -31,7 +31,7 @@
             <h2
               class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight drop-shadow-sm"
             >
-              {{ isCrossSotkView ? 'Manajemen Personil & Akun' : `Personil ${activeBidangLabel}` }}
+              {{ isCrossSotkView ? 'Manajemen Personil & Akun' : `Personil ${activeSotkLabel}` }}
             </h2>
             <p
               class="text-md sm:text-base text-slate-900 font-medium leading-relaxed"
@@ -261,8 +261,36 @@
 import { isSuperAdminUser } from "../utils/roleBanner.js";
 const isSuperAdminBanner = isSuperAdminUser();
 const selectedSotkFilter = ref('ALL');
+
+const SOTK_NAME_MAP_OULTRA29 = {
+  "1": "Bidang Sumber Daya Air",
+  "2": "Bidang Bina Konstruksi",
+  "3": "Bidang Bina Marga",
+  "4": "Bidang Cipta Karya",
+  "5": "Bidang Tata Ruang",
+  "6": "Sekretariat",
+}; // [Oultra29]
+const resolveSotkNameOultra29 = (item, fallbackId = "") => {
+  const direct =
+    item?.sotk?.nama ||
+    item?.sotk?.name ||
+    item?.sotk_nama ||
+    item?.bidang_nama ||
+    item?.nama_bidang ||
+    "";
+  if (String(direct).trim()) return String(direct).trim();
+  const id = String(fallbackId ?? item?.sotk_id ?? item?.sotk?.id ?? "").trim();
+  if (id && SOTK_NAME_MAP_OULTRA29[id]) return SOTK_NAME_MAP_OULTRA29[id];
+  return id ? `SOTK #${id}` : "Lintas / Belum Terikat";
+}; // [Oultra29]
+
 const isCrossSotkView = computed(() => isSuperAdminBanner && selectedSotkFilter.value === 'ALL');
-const resolveItemSotkLabel = (item) => item?.sotk?.nama || item?.sotk_nama || item?.bidang_nama || (item?.sotk_id ? `SOTK #${item.sotk_id}` : 'Lintas / Belum Terikat');
+const activeSotkLabel = computed(() => {
+  if (selectedSotkFilter.value === 'ALL') return 'Semua Bidang (SOTK)';
+  const found = sotkFilterOptions.value.find((o) => String(o.value) === String(selectedSotkFilter.value));
+  return found?.label || resolveSotkNameOultra29(null, selectedSotkFilter.value);
+}); // [Oultra29]
+const resolveItemSotkLabel = (item) => resolveSotkNameOultra29(item);
 /**
 - Halaman Tabel Personil SDA Squad - DPUPR Kabupaten Karimun
 - Urutan Tabel:
