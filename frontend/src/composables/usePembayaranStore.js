@@ -147,6 +147,7 @@ export const defaultPembayaranData = {
   nomor_addendum: '',
   tanggal_addendum: '',
   nilai_kontrak: 0,
+      persentase_retensi: 0, // [Oultra29]
   harga_borongan: 0,
   terbilang_kontrak: '',
   masa_pelaksanaan: '60 (Enam Puluh) Hari Kalender',

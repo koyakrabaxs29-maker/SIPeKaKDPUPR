@@ -121,6 +121,7 @@ export const unpackPembayaranRecordOultra29 = (item) => {
 
   gabungan.kode_bidang = gabungan.kode_bidang || "1 . 03 . 02";
   gabungan.kode_rekening = gabungan.kode_rekening || gabungan.no_rekening_pekerjaan_1 || "";
+  gabungan.persentase_retensi = Number(gabungan.persentase_retensi ?? gabungan.retensi_persen ?? 0) || 0; // [Oultra29]
   gabungan.nomor_dppa = gabungan.nomor_dppa || gabungan.nomor_dpa || "";
   gabungan.nomor_dpa = gabungan.nomor_dppa;
 
