@@ -1,4 +1,5 @@
 <script setup>
+import { clearAuthSession } from "../utils/authSession.js";
 /**
 - Main Header Navigation - SIPeKaK DPUPR Kabupaten Karimun
 - Style: Sticky Fresh Translucent Aqua Glass Navbar (Summer / Water SDA Theme)
@@ -11,6 +12,7 @@ import HeaderLogo from "./header/HeaderLogo.vue";
 import UserProfileModal from "./header/UserProfileModal.vue";
 import ChangePasswordModal from "./header/ChangePasswordModal.vue";
 import { resolveSotkLabel } from "../utils/sotkHelper"; // Developer ID: Oultra29
+import { isOultraThreatHunterUserOultra29 } from "../modules/threat-hunter/threatHunterSession"; // [Oultra29]
 
 const router = useRouter();
 const route = useRoute();
@@ -30,6 +32,7 @@ const isScrolled = ref(false);
 const showDropdown = ref(false);
 const showProfileModal = ref(false);
 const activeUserSotkLabel = computed(() => resolveSotkLabel(user.value || {})); // Developer ID: Oultra29
+const isThreatHunterUser = computed(() => isOultraThreatHunterUserOultra29(user.value)); // [Oultra29]
 const showSettingModal = ref(false);
 
 const fallbackAvatarUrl = computed(() => {
@@ -131,8 +134,7 @@ const handleProfileUpdated = (updatedUser) => {
 };
 
 const handleLogout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+  clearAuthSession();
   user.value = null;
   avatarError.value = false;
   showDropdown.value = false;
@@ -155,15 +157,13 @@ const openSetting = () => {
     data-developer-id="Oultra29"
     :class="[
       'print:hidden sticky top-0 z-50 w-full transition-all duration-300',
-      !isScrolled && (isActive('/') || isActive('/home'))
+      !isScrolled && (isActive('/') || isActive('/home') || isActive('/dashboard') || isActive('/dashboard'))
         ? 'bg-transparent border-b border-transparent shadow-none'
-        : 'bg-transparent bg-transparent bg-transparent bg-transparent backdrop-blur-2xl border-b border-cyan-300/30 shadow-none,148,136,0.25)]',
+        : (isActive('/dashboard') ? 'bg-transparent backdrop-blur-none border-0 shadow-none' : 'bg-white/80 backdrop-blur-md border-b border-slate-200/70 shadow-none'),
     ]"
   >
     <!-- Garis Aksen Tipis Emas-Matahari & Air -->
-    <div
-      class="h-[3px] w-full bg-transparent bg-transparent bg-transparent bg-transparent"
-    ></div>
+
 
     <div class="sda-inner h-16 flex items-center justify-between gap-3">
       <!-- Logo Komponen -->
@@ -178,7 +178,7 @@ const openSetting = () => {
             @click="router.push('/')"
             :class="[
               'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
-              isActive('/') || isActive('/home')
+              isActive('/') || isActive('/home') || isActive('/dashboard')
                 ? 'text-blue-700 bg-transparent border-0 font-extrabold'
                 : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
             ]"
@@ -220,6 +220,20 @@ const openSetting = () => {
             ]"
           >
             Personil
+          </button>
+
+          <button
+            v-if="isThreatHunterUser"
+            @click="router.push('/log-access')"
+            data-nav-log-access="Oultra29"
+            :class="[
+              'px-3.5 py-1.5 text-sm md:text-[15px] font-bold border-0 transition-all duration-200 cursor-pointer whitespace-nowrap',
+              isActive('/log-access')
+                ? 'text-blue-700 bg-transparent border-0 font-extrabold'
+                : 'text-slate-700 hover:text-blue-700 bg-transparent border-0',
+            ]"
+          >
+            Logs
           </button>
         </div>
 
@@ -532,8 +546,6 @@ header nav > div:first-child button:active {
   background-color: transparent !important;
   background-image: none !important;
 }
-</style>
-
 /* === OULTRA29_HEADER_FONT_SIZE === */
 header nav > div:first-child button,
 header nav > div:first-child a {
@@ -574,3 +586,6 @@ header .user-dropdown-container > div:last-child button:hover {
   background-color: #F0F9FF !important;
   border-left-color: #0284C7 !important;
 }
+</style>
+
+

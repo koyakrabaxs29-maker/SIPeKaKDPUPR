@@ -7,11 +7,24 @@
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
     <!-- Banner Pembayaran -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-white from-white via-white to-slate-700 text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-sky-300/40"
+      class="sda-full-bleed print:hidden relative overflow-hidden bg-white text-slate-900 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40 bg-white text-slate-900 border-b border-slate-200"
     >
+      <!-- Overlay Gradien Air Segar -->
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-teal-800/88 via-cyan-700/82 to-sky-700/78 pointer-events-none"
+      ></div>
+
+      <!-- Pendar Cahaya Aqua & Sunlit Gold -->
+      <div
+        class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none"
+      ></div>
+
       <!-- Garis Sorot Glassmorphism Atas -->
       <span
-        class="absolute inset-x-0 top-0 h-px bg-white border border-slate-200 from-transparent via-white/70 to-transparent pointer-events-none"
+        class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none"
       ></span>
 
       <!-- Konten -->
@@ -26,9 +39,9 @@
               Administrasi Pembayaran
             </h2>
             <p
-              class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed"
+              class="text-md sm:text-base text-slate-900 font-medium leading-relaxed"
             >
-              Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+              <template v-if="isSuperAdminBanner">Oultra|29 Product Developer</template><template v-else>{{ activeBidangLabel }} &bull; Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun</template>
             </p>
           </div>
         </div>
@@ -36,10 +49,10 @@
         <!-- Tombol Input Pembayaran -->
         <router-link
           to="/pembayaran/input"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white from-white via-slate-700 to-amber-700 hover:from-white hover:via-white hover:to-amber-600 text-slate-900 text-xs font-extrabold border border-sky-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
-            class="w-6 h-6 rounded-lg bg-white border border-white/35 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
+            class="w-6 h-6 rounded-lg bg-white/10 border border-white/10 text-slate-900 flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
           >
             <svg
               class="w-3.5 h-3.5"
@@ -78,6 +91,8 @@
 </template>
 
 <script setup>
+import { isSuperAdminUser } from "../utils/roleBanner.js";
+const isSuperAdminBanner = isSuperAdminUser();
 import { ref, reactive, computed, watch, onMounted } from "vue";
 import api from "../services/api";
 import DokumenFormPanel from "../components/pembayaran/DokumenFormPanel.vue";
@@ -229,3 +244,77 @@ onMounted(() => {
   fetchData();
 });
 </script>
+<script>
+// [Oultra29] Resolusi nama bidang dinamis dari sesi user login (contoh: "Bidang Cipta Karya Dinas Pekerjaan Umum dan Penataan Ruang")
+function resolveActiveBidangOultra29() {
+  try {
+    const storages = [window.localStorage, window.sessionStorage];
+    for (const st of storages) {
+      if (!st) continue;
+      for (let i = 0; i < st.length; i++) {
+        const k = st.key(i);
+        const raw = st.getItem(k);
+        if (!raw) continue;
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch (_) { parsed = raw; }
+        const candidates = [];
+        if (typeof parsed === 'string') {
+          candidates.push(parsed);
+        } else if (parsed && typeof parsed === 'object') {
+          const stack = [parsed];
+          while (stack.length) {
+            const cur = stack.pop();
+            if (!cur || typeof cur !== 'object') continue;
+            for (const [prop, val] of Object.entries(cur)) {
+              if (typeof val === 'string' && /bidang|nama|role|jabatan|unit|divisi|instansi|opd|sotk/i.test(prop)) {
+                candidates.push(val);
+              } else if (val && typeof val === 'object') {
+                stack.push(val);
+              }
+            }
+          }
+        }
+        for (const text of candidates) {
+          if (typeof text !== 'string') continue;
+          const m = text.match(/(?:Admin\s+)?(Bidang\s+[A-Za-z0-9\s]+?)(?:\s*[•|\-]|\s+Dinas|\s+DPUPR|$)/i);
+          if (m && m[1]) {
+            return m[1].trim().replace(/\s+/g, ' ');
+          }
+        }
+      }
+    }
+    const domRoleEl = document.querySelector('header button, nav button, [class*="user"], [class*="profile"], [class*="role"]');
+    if (domRoleEl && domRoleEl.textContent) {
+      const mDom = domRoleEl.textContent.match(/Admin\s+(Bidang\s+[A-Za-z0-9\s]+?)(?:\s*[v⌄▾▼]|\s*$)/i);
+      if (mDom && mDom[1]) {
+        return mDom[1].trim().replace(/\s+/g, ' ');
+      }
+    }
+  } catch (e) {}
+  return 'Bidang Cipta Karya';
+}
+
+export default {
+  computed: {
+    activeBidangLabel() {
+      return resolveActiveBidangOultra29();
+    },
+    activeBidangFullTitle() {
+      return `${resolveActiveBidangOultra29()} Dinas Pekerjaan Umum dan Penataan Ruang`;
+    }
+  }
+};
+</script>
+
+<style scoped>
+/* [Oultra29:CLEAN_views_PembayaranView_vue] Banner putih bersih & sembunyikan ikon tetes air */
+section svg[class*="drop"],
+section [class*="water-drop"],
+section [class*="droplet"],
+section .pupr-water-drop-ornament {
+  display: none !important;
+}
+</style>
+
+
+

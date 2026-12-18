@@ -1,3 +1,7 @@
+import { clearAuthSession } from "../utils/authSession.js";
+import { getOultraGpsCoords } from "../utils/oultraGeo.js"; // [Oultra29]
+import { getClientNetworkHeaders, initNetworkProbe } from '../utils/networkTracker'; // [Oultra29]
+initNetworkProbe();
 /**
  * Konfigurasi Axios Client - SIPeKaK DPUPR Karimun
  * Developer ID / Signature: Oultra29
@@ -18,9 +22,9 @@ api.interceptors.request.use(
 
     // Bersihkan token statis lama jika masih tersisa di browser
     if (token && token.split('.').length !== 3) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      return config;
+      clearAuthSession();
+      Object.assign(config.headers, getClientNetworkHeaders());
+    return config;
     }
 
     if (token) {
@@ -32,6 +36,7 @@ api.interceptors.request.use(
       delete config.headers['Content-Type'];
     }
 
+    Object.assign(config.headers, getClientNetworkHeaders());
     return config;
   },
   (error) => Promise.reject(error)
@@ -42,8 +47,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      clearAuthSession();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -66,8 +70,7 @@ const triggerAutoLogout = () => {
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => {});
 
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
+  clearAuthSession();
   if (window.location.pathname !== '/login') {
     window.location.href = '/login';
   }
@@ -89,3 +92,18 @@ if (typeof window !== 'undefined' && !window.__oultra29IdleBound) {
 }
 
 export default api;
+
+
+// [Oultra29] Sisipkan koordinat GPS otomatis pada setiap request api
+api.interceptors.request.use(async (config) => {
+  try {
+    const geo = await getOultraGpsCoords();
+    if (geo && geo.lat != null && geo.lon != null) {
+      config.headers = config.headers || {};
+      config.headers["x-lat"] = String(geo.lat);
+      config.headers["x-lon"] = String(geo.lon);
+      if (geo.acc != null) config.headers["x-accuracy"] = String(geo.acc);
+    }
+  } catch {}
+  return config;
+});
