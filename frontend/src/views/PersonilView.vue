@@ -112,7 +112,7 @@
             <span
               class="text-xs font-extrabold uppercase tracking-wider text-teal-900"
             >
-              Daftar {{ isCrossSotkView ? 'Manajemen Personil & Akun' : `Personil ${activeBidangLabel}` }}
+              {{ isCrossSotkView ? 'Direktori Personil Lintas Bidang' : `Daftar Personil ${activeBidangLabel}` }}
             </span>
             <span
               class="px-2.5 py-0.5 rounded-full bg-cyan-600/10 border border-cyan-500/30 text-[10.5px] font-extrabold text-cyan-800"
@@ -262,7 +262,7 @@ import { isSuperAdminUser } from "../utils/roleBanner.js";
 const isSuperAdminBanner = isSuperAdminUser();
 const selectedSotkFilter = ref('ALL');
 const isCrossSotkView = computed(() => isSuperAdminBanner && selectedSotkFilter.value === 'ALL');
-const resolveItemSotkLabel = (item) => item?.sotk?.nama || item?.sotk_nama || item?.bidang_nama || (item?.sotk_id ? SOTK #${item.sotk_id} : 'Lintas / Belum Terikat');
+const resolveItemSotkLabel = (item) => item?.sotk?.nama || item?.sotk_nama || item?.bidang_nama || (item?.sotk_id ? `SOTK #${item.sotk_id}` : 'Lintas / Belum Terikat');
 /**
 - Halaman Tabel Personil SDA Squad - DPUPR Kabupaten Karimun
 - Urutan Tabel:
@@ -340,7 +340,8 @@ const filteredSquadList = computed(() => {
   const baseList = (isSuperAdminBanner && selectedSotkFilter.value !== 'ALL')
     ? sortedSquadList.value.filter((p) => String(p?.sotk_id ?? p?.sotk?.id ?? '') === String(selectedSotkFilter.value))
     : sortedSquadList.value;
-  if (!q) return baseList;`n  return baseList.filter(
+  if (!q) return baseList;
+  return baseList.filter(
     (item) =>
       String(item.nama_lengkap || "")
         .toLowerCase()
@@ -364,7 +365,7 @@ const getAuthHeadersOultra29 = () => {
     sessionStorage.getItem("token") ||
     sessionStorage.getItem("accessToken") ||
     "";
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return token ? { Authorization: "Bearer " + token } : {};
 }; // [Oultra29]
 const fetchSquad = async () => {
   try {
@@ -388,8 +389,7 @@ const fetchSquad = async () => {
     if (response.ok && result?.success) {
       squadList.value = result.data;
     } else {
-      errorMessage.value =
-        result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
+      errorMessage.value = result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
     }
   } catch (err) {
     console.error("[Oultra29] Fetch Squad Error:", err);
@@ -407,7 +407,7 @@ const handleDelete = async (id, nama) => {
       headers: {
         "X-Developer": "Oultra29",
         ...(localStorage.getItem("token")
-          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          ? { Authorization: `Bearer ${localStorage.getItem("token") || sessionStorage.getItem("token") || ""}` }
           : {}),
       },
     });
@@ -425,9 +425,7 @@ const handleDelete = async (id, nama) => {
       successMessage.value = `Personil "${nama}" berhasil dihapus.`;
       fetchSquad();
     } else {
-      errorMessage.value =
-        result?.message ||
-        `Gagal menghapus personil (HTTP ${response.status}).`;
+      errorMessage.value = result?.message || `Gagal memuat data squad (HTTP ${response.status}).`;
     }
   } catch (err) {
     console.error("[Oultra29] Delete Squad Error:", err);
