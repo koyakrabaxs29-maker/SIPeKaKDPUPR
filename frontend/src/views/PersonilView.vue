@@ -2,7 +2,7 @@
   <div data-developer-id="Oultra29" class="w-full space-y-6 pt-[0.5cm] pb-12">
     <!-- Banner SDA Squad -->
     <section
-      class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient- text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40 bg-white text-slate-900 border-b border-slate-200"
+      class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient- text-white/100 shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40 bg-white text-slate-900 border-b border-slate-200"
     >
       <!-- Overlay Gradien Air Segar -->
       <div
@@ -45,7 +45,7 @@
         <button
           type="button"
           @click="router.push('/squad/tambah')"
-          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+          class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-white/100 text-slate-900 text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
         >
           <div
             class="w-6 h-6 rounded-lg bg-white/10 border border-white/10 text-slate-900 font-bold flex items-center justify-center transition-all duration-300 group-hover:rotate-90 shadow-sm"
@@ -122,12 +122,14 @@
 
           
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-  <select v-if="isSuperAdminBanner" v-model="selectedSotkFilter" class="px-3 py-2 rounded-xl border border-cyan-300/80 bg-white text-xs font-semibold text-slate-800 focus:border-teal-500 focus:outline-none"><option v-for="opt in sotkFilterOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option></select>
+  <select v-if="isSuperAdminBanner" v-model="selectedSotkFilter" class="min-w-[220px] shrink-0 px-3 py-2 rounded-xl border border-cyan-300/80 bg-white text-xs font-semibold text-slate-800 focus:border-teal-500 focus:outline-none">
+  <option v-for="opt in sotkFilterOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+</select>
   <input
             v-model="searchQuery"
             type="text"
             placeholder="Cari nama, NIP, atau jabatan..."
-            class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15 text-xs text-teal-950 placeholder-teal-600/50 focus:outline-none transition shadow-xs"
+            class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white/100 border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15 text-xs text-teal-950 placeholder-teal-600/50 focus:outline-none transition shadow-xs"
           />
 </div>
         </div>
@@ -263,6 +265,15 @@
 import { isSuperAdminUser } from "../utils/roleBanner.js";
 const isSuperAdminBanner = isSuperAdminUser();
 const selectedSotkFilter = ref('ALL');
+const sotkFilterOptions = computed(() => [
+  { value: "ALL", label: "Semua Bidang" },
+  { value: "SEKRETARIAT", label: "Sekretariat PUPR" },
+  { value: "BINA_MARGA", label: "Bidang Bina Marga" },
+  { value: "BINA_KONSTRUKSI", label: "Bidang Bina Konstruksi" },
+  { value: "CIPTA_KARYA", label: "Bidang Cipta Karya" },
+  { value: "SDA", label: "Bidang Sumber Daya Air" },
+  { value: "TATA_RUANG", label: "Bidang Tata Ruang" },
+]); // [Oultra29]
 
 const SOTK_NAME_MAP_OULTRA29 = {
   "1": "Bidang Sumber Daya Air",
@@ -354,6 +365,47 @@ const sortedSquadList = computed(() => {
 
   return [...kabid, ...top3Fungsional, ...kelompokAbjad];
 });
+
+const SOTK_FILTER_ID_MAP_OULTRA29 = {
+  SEKRETARIAT: ["6", "SEKRETARIAT", "SEKRETARIAT PUPR"],
+  BINA_MARGA: ["3", "BINA_MARGA", "BINA MARGA", "BIDANG BINA MARGA"],
+  BINA_KONSTRUKSI: ["2", "BINA_KONSTRUKSI", "BINA KONSTRUKSI", "BIDANG BINA KONSTRUKSI"],
+  CIPTA_KARYA: ["4", "CIPTA_KARYA", "CIPTA KARYA", "BIDANG CIPTA KARYA"],
+  SDA: ["1", "SDA", "SUMBER DAYA AIR", "BIDANG SUMBER DAYA AIR"],
+  TATA_RUANG: ["5", "TATA_RUANG", "TATA RUANG", "BIDANG TATA RUANG"],
+}; // [Oultra29]
+
+const matchesSotkFilterOultra29 = (person, filterKey) => {
+  try {
+    if (!filterKey || filterKey === "ALL" || !person) return true;
+    const aliases = SOTK_FILTER_ID_MAP_OULTRA29[filterKey] || [filterKey];
+    const rawId = String(person?.sotk_id ?? person?.sotk?.id ?? "").trim().toUpperCase();
+    const rawCode = String(person?.sotk_kode ?? person?.sotk?.kode ?? "").trim().toUpperCase();
+    const hay = [
+      rawId,
+      rawCode,
+      person?.sotk?.nama,
+      person?.sotk?.name,
+      person?.sotk_nama,
+      person?.bidang_nama,
+      person?.nama_bidang,
+      person?.role,
+      person?.jabatan_struktural,
+      person?.jabatan_kegiatan,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toUpperCase();
+
+    return aliases.some((alias) => {
+      const a = String(alias).toUpperCase();
+      return rawId === a || rawCode === a || hay.includes(a);
+    });
+  } catch (err) {
+    console.error("[Oultra29] matchesSotkFilterOultra29 fallback:", err);
+    return true;
+  }
+}; // [Oultra29]
 
 const filteredSquadList = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
@@ -518,7 +570,7 @@ export default {
 </script>
 
 <style scoped>
-/* [Oultra29:CLEAN_views_PersonilView_vue] Banner putih bersih & sembunyikan ikon tetes air */
+/* [Oultra29 */
 section svg[class*="drop"],
 section [class*="water-drop"],
 section [class*="droplet"],
