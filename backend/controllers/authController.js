@@ -1,3 +1,29 @@
+
+function resolveAccessLocationOultra29(req, payload = {}) {
+  const explicitLoc =
+    payload.access_location ||
+    payload.accessLocation ||
+    req?.headers?.["x-access-location"] ||
+    req?.headers?.["x-device-location"];
+  if (explicitLoc && String(explicitLoc).trim()) {
+    return String(explicitLoc).trim();
+  }
+  const h = req?.headers || {};
+  const parts = [
+    h["cf-ipcity"] || h["x-city"] || h["x-vercel-ip-city"],
+    h["cf-region"] || h["x-region"] || h["x-vercel-ip-country-region"],
+    h["cf-ipcountry"] || h["x-country"] || h["x-vercel-ip-country"],
+    payload.timezone || h["x-timezone"] || req?.query?.tz,
+    payload.locale || h["x-locale"] || req?.query?.locale || (h["accept-language"] ? String(h["accept-language"]).split(",")[0] : ""),
+    payload.device_fingerprint || h["x-device-fingerprint"] || req?.query?.fp,
+  ]
+    .map((v) => (v ? String(v).trim() : ""))
+    .filter(Boolean);
+  if (parts.length > 0) return parts.join(" • ");
+  const ua = String(h["user-agent"] || "").trim();
+  return ua ? "Host/Env: " + ua.slice(0, 64) : "Lokasi Perangkat Tidak Diketahui";
+}
+
 /**
  * Controller Auth - SIPeKaK SDA DPUPR Karimun
  * Developer ID / Signature: Oultra29
@@ -27,6 +53,7 @@ const {
 
 const prisma = new PrismaClient();
 const { JWT_SECRET } = require('../config/jwtConfig');
+const { recordAccessLog } = require('../utils/accessLogger'); // [Oultra29]
 
 
 
@@ -34,7 +61,7 @@ const { JWT_SECRET } = require('../config/jwtConfig');
 
 
 const formatUserResponse = (user) => {
-  const role_key = normalizeRoleKey(user);
+    const role_key = normalizeRoleKey(user);
   const role_tier = resolveUserTier(user);
   return {
     id: user.id,
@@ -85,11 +112,14 @@ const removeOldPhotoFile = (oldPhotoUrl) => {
 // Fungsi Login User Menggunakan NIP & Password (+ Tantangan MFA 2 Langkah)
 const login = async (req, res) => {
   try {
-    const { nip, password } = req.body;
-    console.log('[Oultra29] Menerima request login untuk NIP:', String(nip || '').replace(/[\r\n]/g, '').slice(0, 32));
+    const rawId = req.body?.nip ?? req.body?.username ?? req.body?.identifier ?? '';
+    const nip = String(rawId).trim();
+    const { password } = req.body;
+    console.log('[Oultra29] Menerima request login untuk Username/NIP:', nip.replace(/[\r\n]/g, '').slice(0, 32));
 
     const rateCheck = checkLoginRateLimit(req, nip);
     if (rateCheck.blocked) {
+      await recordAccessLog(req, { nip, event_type: 'BRUTE_FORCE_BLOCKED', severity: 'CRITICAL', is_illegal: true, status_code: 429, keterangan: 'Percobaan login paksa berulang (Brute Force / Rate Limit diblokir).' });
       return res.status(429).json({
         success: false,
         message: `Terlalu banyak percobaan login gagal. Coba lagi dalam ${rateCheck.remainingMin} menit.`,
@@ -99,16 +129,22 @@ const login = async (req, res) => {
     if (!nip || !password) {
       return res.status(400).json({
         success: false,
-        message: 'NIP dan password wajib diisi!',
+        message: 'Username/NIP dan password wajib diisi!',
       });
     }
 
-    const user = await prisma.user.findUnique({
-      where: { nip: String(nip).trim() },
+    let user = await prisma.user.findUnique({
+      where: { nip },
     });
+    if (!user) {
+      user = await prisma.user.findFirst({
+        where: { nip: { equals: nip, mode: 'insensitive' } },
+      });
+    }
 
     if (!user) {
       recordFailedLogin(req, nip);
+      await recordAccessLog(req, { nip, event_type: 'LOGIN_FAILED', severity: 'HIGH', is_illegal: true, status_code: 401, keterangan: 'Percobaan login dengan NIP tidak terdaftar.' });
       console.log('[Oultra29] Gagal: NIP tidak ditemukan di database.');
       return res.status(401).json({
         success: false,
@@ -120,6 +156,7 @@ const login = async (req, res) => {
 
     if (!isPasswordValid) {
       recordFailedLogin(req, nip);
+      await recordAccessLog(req, { user_id: user.id, nip: user.nip, nama_lengkap: user.nama_lengkap, role_key: normalizeRoleKey(user), event_type: 'LOGIN_FAILED', severity: 'HIGH', is_illegal: true, status_code: 401, keterangan: 'Percobaan login gagal: kata sandi salah.' });
       console.log('[Oultra29] Gagal: Password tidak cocok.');
       return res.status(401).json({
         success: false,
@@ -145,6 +182,7 @@ const login = async (req, res) => {
 
     const token = issueSessionToken(user, userData);
     console.log('[Oultra29] Login sukses untuk NIP:', user.nip);
+    await recordAccessLog(req, { user_id: user.id, nip: user.nip, nama_lengkap: user.nama_lengkap, role_key: userData.role_key, event_type: 'LOGIN_SUCCESS', severity: 'INFO', is_illegal: false, status_code: 200, keterangan: 'Login berhasil masuk ke sistem.' });
 
     return res.status(200).json({
       success: true,
@@ -174,6 +212,7 @@ const verifyOtp = async (req, res) => {
 
     const check = verifyMfaChallenge(challenge_id, otp);
     if (!check.valid) {
+      await recordAccessLog(req, { event_type: 'MFA_FAILED', severity: 'HIGH', is_illegal: true, status_code: 401, keterangan: 'Verifikasi kode OTP 2 langkah gagal: ' + check.message });
       return res.status(401).json({
         success: false,
         message: check.message,
@@ -194,6 +233,7 @@ const verifyOtp = async (req, res) => {
     const userData = formatUserResponse(user);
     const token = issueSessionToken(user, userData);
     console.log('[Oultra29][MFA] Verifikasi OTP sukses untuk NIP:', user.nip);
+    await recordAccessLog(req, { user_id: user.id, nip: user.nip, nama_lengkap: user.nama_lengkap, role_key: userData.role_key, event_type: 'LOGIN_SUCCESS', severity: 'INFO', is_illegal: false, status_code: 200, keterangan: 'Login & verifikasi OTP 2 langkah berhasil.' });
 
     return res.status(200).json({
       success: true,
@@ -571,5 +611,6 @@ module.exports = {
   updateProfile,
   changePassword,
 };
+
 
 

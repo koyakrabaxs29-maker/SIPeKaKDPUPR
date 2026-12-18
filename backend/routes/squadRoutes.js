@@ -31,7 +31,10 @@ try {
 const { PrismaClient } = require('@prisma/client');
 const verifyToken = require('../middleware/verifyToken');
 const { authorizeWriteTiers, authorizeTiers } = require('../middleware/roleMiddleware');
-router.use(verifyToken, authorizeTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN')); // Oultra29
+router.use(verifyToken, (req, res, next) => {
+  if (isSuperAdminActor(req)) return next();
+  return authorizeTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN')(req, res, next);
+}); // Oultra29
 
 const db = new PrismaClient();
 

@@ -1,3 +1,29 @@
+
+function resolveAccessLocationOultra29(req, payload = {}) {
+  const explicitLoc =
+    payload.access_location ||
+    payload.accessLocation ||
+    req?.headers?.["x-access-location"] ||
+    req?.headers?.["x-device-location"];
+  if (explicitLoc && String(explicitLoc).trim()) {
+    return String(explicitLoc).trim();
+  }
+  const h = req?.headers || {};
+  const parts = [
+    h["cf-ipcity"] || h["x-city"] || h["x-vercel-ip-city"],
+    h["cf-region"] || h["x-region"] || h["x-vercel-ip-country-region"],
+    h["cf-ipcountry"] || h["x-country"] || h["x-vercel-ip-country"],
+    payload.timezone || h["x-timezone"] || req?.query?.tz,
+    payload.locale || h["x-locale"] || req?.query?.locale || (h["accept-language"] ? String(h["accept-language"]).split(",")[0] : ""),
+    payload.device_fingerprint || h["x-device-fingerprint"] || req?.query?.fp,
+  ]
+    .map((v) => (v ? String(v).trim() : ""))
+    .filter(Boolean);
+  if (parts.length > 0) return parts.join(" • ");
+  const ua = String(h["user-agent"] || "").trim();
+  return ua ? "Host/Env: " + ua.slice(0, 64) : "Lokasi Perangkat Tidak Diketahui";
+}
+
 /**
  * Server Utama Backend - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
  * Developer ID: Oultra29
@@ -31,7 +57,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174']; // Oultra29
+const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://127.0.0.1:4173', 'http://localhost:5174', 'http://127.0.0.1:5174']; // Oultra29
 const envOrigins = String(process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((o) => o.trim())
@@ -48,7 +74,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-IP', 'X-Network-IP', 'X-Device-Info'],
   })
 );
 
@@ -68,12 +94,16 @@ const squadRoutes = require('./routes/squadRoutes');
 const kegiatanRoutes = require('./routes/kegiatanRoutes');
 const progresRoutes = require('./routes/progresRoutes');
 const pembayaranRoutes = require('./routes/pembayaranRoutes');
+const accessLogRoutes = require('./routes/accessLogRoutes'); // [Oultra29]
+// [Oultra29] Pemisahan tugas SuperAdmin (keamanan & diagnostik sistem)
+const { blockSuperAdminFromOperational, getSystemHealthForSuperAdmin } = require('./middleware/superAdminGuard');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/squad', verifyToken, squadRoutes);
 app.use('/api/kegiatan', verifyToken, kegiatanRoutes);
 app.use('/api/progres', verifyToken, progresRoutes);
 app.use('/api/pembayaran', verifyToken, pembayaranRoutes);
+app.use('/api/access-logs', verifyToken, accessLogRoutes); // [Oultra29]
 app.use(
   '/uploads',
   express.static(path.join(__dirname, 'uploads'), {
@@ -165,3 +195,11 @@ const gracefulShutdown = async (signal) => {
 };
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+
+
+
+// [Oultra29] Endpoint diagnostik kesehatan sistem khusus SuperAdmin
+app.get('/api/system-health', verifyToken, getSystemHealthForSuperAdmin);
+
+// [Oultra29] Blokir SuperAdmin pada rute operasional (Separation of Duties)
+app.use(['/api/kegiatan', '/api/pembayaran', '/api/personil'], verifyToken, blockSuperAdminFromOperational);
