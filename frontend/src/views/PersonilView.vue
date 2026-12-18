@@ -120,13 +120,16 @@
             </span>
           </div>
 
-          <select v-if="isSuperAdminBanner" v-model="selectedSotkFilter" class="px-3 py-2 rounded-xl border border-cyan-300/80 bg-white text-xs font-semibold text-slate-800"><option value="ALL">Semua Bidang (SOTK)</option><option v-for="opt in sotkFilterOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option></select>
-          <input
+          
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+  <select v-if="isSuperAdminBanner" v-model="selectedSotkFilter" class="px-3 py-2 rounded-xl border border-cyan-300/80 bg-white text-xs font-semibold text-slate-800 focus:border-teal-500 focus:outline-none"><option v-for="opt in sotkFilterOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option></select>
+  <input
             v-model="searchQuery"
             type="text"
             placeholder="Cari nama, NIP, atau jabatan..."
             class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15 text-xs text-teal-950 placeholder-teal-600/50 focus:outline-none transition shadow-xs"
           />
+</div>
         </div>
       </div>
 
@@ -286,9 +289,8 @@ const resolveSotkNameOultra29 = (item, fallbackId = "") => {
 
 const isCrossSotkView = computed(() => isSuperAdminBanner && selectedSotkFilter.value === 'ALL'); // [Oultra29]
 const activeSotkLabel = computed(() => {
-  if (selectedSotkFilter.value === 'ALL') return 'Semua Bidang (SOTK)';
-  const found = sotkFilterOptions.value?.find?.((o) => String(o.value) === String(selectedSotkFilter.value));
-  return found?.label || resolveSotkNameOultra29(null, selectedSotkFilter.value);
+  const found = sotkFilterOptions.value.find((o) => o.value === selectedSotkFilter.value);
+  return found ? found.label : "Semua Bidang";
 }); // [Oultra29]
 const resolveItemSotkLabel = (item) => resolveSotkNameOultra29(item);
 /**
@@ -353,21 +355,9 @@ const sortedSquadList = computed(() => {
   return [...kabid, ...top3Fungsional, ...kelompokAbjad];
 });
 
-const sotkFilterOptions = computed(() => {
-  const map = new Map();
-  for (const person of sortedSquadList.value) {
-    const id = person?.sotk_id ?? person?.sotk?.id ?? '';
-    if (id !== '' && id !== null && id !== undefined) {
-      map.set(String(id), { value: String(id), label: resolveItemSotkLabel(person) });
-    }
-  }
-  return Array.from(map.values());
-});
 const filteredSquadList = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
-  const baseList = (isSuperAdminBanner && selectedSotkFilter.value !== 'ALL')
-    ? sortedSquadList.value.filter((p) => String(p?.sotk_id ?? p?.sotk?.id ?? '') === String(selectedSotkFilter.value))
-    : sortedSquadList.value;
+  const baseList = (isSuperAdminBanner && selectedSotkFilter.value !== 'ALL') ? sortedSquadList.value.filter((p) => matchesSotkFilterOultra29(p, selectedSotkFilter.value)) : sortedSquadList.value;
   if (!q) return baseList;
   return baseList.filter(
     (item) =>
