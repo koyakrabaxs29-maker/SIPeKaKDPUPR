@@ -13,16 +13,13 @@ defineProps({
 </script>
 
 <template>
-  <section
-    data-developer-id="Oultra29"
-    class="sda-full-bleed -mt-[67px] pt-[67px] relative text-slate-900 shadow-[0_14px_34px_rgba(13,148,136,0.22)] border-b border-cyan-300/40 overflow-hidden group bg-white border border-slate-200"
-  >
+  <section data-developer-id="Oultra29" data-oultra29-hero="full-bg" class="sda-full-bleed -mt-[67px] pt-[67px] min-h-[450px] sm:min-h-[510px] relative text-slate-900 overflow-hidden group bg-white">
     <!-- Oultra29: Sketsa teknik sipil full frame di atas latar putih bersih -->
     <img
       src="../../assets/sketsipil.jpg"
       alt=""
       aria-hidden="true"
-      class="pointer-events-none select-none absolute inset-0 z-0 h-full w-full object-cover object-center opacity-15 grayscale"
+      class="pointer-events-none select-none absolute inset-0 z-0 h-full w-full object-cover object-[50%_62%] opacity-15 grayscale"
     />
 
     <div
@@ -67,7 +64,6 @@ defineProps({
       </div>
     </div>
 
-    <div class="sda-inner relative z-10 py-10 sm:py-12"></div>
 
     <div
       class="absolute inset-0 pointer-events-none overflow-hidden opacity-25"
@@ -110,7 +106,7 @@ defineProps({
       class="absolute right-8 top-1/3 -translate-y-1/2 opacity-20 pointer-events-none hidden lg:block transform group-hover:rotate-6 transition-transform duration-700"
     ></div>
 
-    <div class="sda-inner relative z-10 py-8 sm:py-10 space-y-7">
+    <div class="sda-inner relative z-10 pt-10 sm:pt-12 pb-20 sm:pb-24 space-y-8">
       <div class="max-w-3xl space-y-2">
         <div class="flex items-center gap-5 mb-3">
           <img
@@ -413,3 +409,12 @@ defineProps({
   color: #4338ca !important;
 }
 </style>
+
+
+
+
+
+
+
+
+

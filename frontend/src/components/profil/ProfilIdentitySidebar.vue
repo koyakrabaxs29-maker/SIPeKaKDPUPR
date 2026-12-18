@@ -42,7 +42,7 @@ const initials = computed(() => {
 <template>
   <div
     data-developer-id="Oultra29"
-    class="lg:col-span-4 rounded-2xl bg-sky-50/55 border border-sky-200/85 p-6 flex flex-col items-center text-center justify-between"
+    class="lg:col-span-4 rounded-2xl bg-sky-50/55 border border-sky-200/85 p-6 flex flex-col items-center text-center justify-between font-normal"
   >
     <div class="w-full flex flex-col items-center">
       <img
@@ -55,29 +55,29 @@ const initials = computed(() => {
       <div
         v-else
         aria-label="Foto Profil"
-        class="w-28 h-28 rounded-full border-2 border-amber-400 shadow-[0_6px_24px_rgba(13,148,136,0.22)] bg-whiter from-white to-cyan-600 text-slate-900 flex items-center justify-center text-2xl font-extrabold tracking-wider mb-4 select-none"
+        class="w-28 h-28 rounded-full border-2 border-amber-400 shadow-[0_6px_24px_rgba(13,148,136,0.22)] bg-white text-slate-900 flex items-center justify-center text-2xl font-normal tracking-wider mb-4 select-none"
       >
         {{ initials }}
       </div>
 
       <span
         v-if="profil.role"
-        class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 mb-2"
+        class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 mb-2"
       >
         {{ profil.role }}
       </span>
 
-      <h2 class="text-lg font-extrabold text-slate-900 leading-snug">
+      <h2 class="text-lg font-normal text-slate-900 leading-snug">
         {{ namaTampil }}
       </h2>
 
-      <p class="text-xs font-mono font-bold text-sky-700 mt-1">
+      <p class="text-xs font-mono font-normal text-sky-800 mt-1">
         NIP. {{ profil.nip || "-" }}
       </p>
 
       <p
         v-if="profil.jabatan"
-        class="text-xs text-slate-700/85 mt-1.5 font-medium"
+        class="text-xs text-slate-900 mt-1.5 font-normal leading-relaxed"
       >
         {{ profil.jabatan }}
       </p>
@@ -90,16 +90,16 @@ const initials = computed(() => {
         class="px-3.5 py-2.5 rounded-xl bg-white border border-sky-200/80 shadow-2xs"
       >
         <div
-          class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700"
+          class="text-[10px] font-semibold uppercase tracking-wider text-blue-800"
         >
           Unit Kerja
         </div>
-        <div class="text-xs font-extrabold text-slate-900 mt-0.5">
+        <div class="text-xs font-normal text-slate-900 mt-0.5 leading-relaxed">
           {{ activeSotkLabel }}
         </div>
         <div
           v-if="!isCrossBidang"
-          class="text-[11px] text-blue-700/80"
+          class="text-[11px] font-normal text-slate-800 mt-0.5"
         >
           Dinas PUPR Kabupaten Karimun
         </div>
@@ -111,10 +111,10 @@ const initials = computed(() => {
           @click="emit('update:activeTab', 'biodata')"
           :class="
             activeTab === 'biodata'
-              ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
-              : 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200/80'
+              ? 'bg-sky-100/80 text-slate-900 border-blue-500 shadow-xs'
+              : 'bg-white hover:bg-sky-50 text-slate-900 border-sky-200/80'
           "
-          class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center gap-2.5 transition cursor-pointer"
+          class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-normal flex items-center gap-2.5 transition cursor-pointer"
         >
           <svg
             class="w-4 h-4 shrink-0"
@@ -137,10 +137,10 @@ const initials = computed(() => {
           @click="emit('update:activeTab', 'keamanan')"
           :class="
             activeTab === 'keamanan'
-              ? 'bg-white from-white to-cyan-600 text-slate-900 border-blue-500 shadow-xs'
-              : 'bg-white hover:bg-sky-50 text-slate-800 border-sky-200/80'
+              ? 'bg-sky-100/80 text-slate-900 border-blue-500 shadow-xs'
+              : 'bg-white hover:bg-sky-50 text-slate-900 border-sky-200/80'
           "
-          class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center gap-2.5 transition cursor-pointer"
+          class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-normal flex items-center gap-2.5 transition cursor-pointer"
         >
           <svg
             class="w-4 h-4 shrink-0"

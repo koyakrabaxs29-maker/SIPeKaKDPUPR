@@ -5,6 +5,7 @@
   Developer ID / Signature: Oultra29
 -->
 <script setup>
+import { getOultraGpsCoords } from "../../utils/oultraGeo.js"; // [Oultra29]
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import ProfileSidebar from './profile/ProfileSidebar.vue';
 import ProfileBiodataTab from './profile/ProfileBiodataTab.vue';
@@ -165,7 +166,7 @@ onUnmounted(() => {
             ></button>
             <span class="font-extrabold w-3.5 h-3.5 rounded-full bg-[#FFBD2E] border border-black/20"></span>
             <span class="font-extrabold w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-black/20"></span>
-            <span class="ml-3 text-[11px] font-extrabold tracking-wider uppercase text-amber-200">
+            <span class="ml-3 text-[11px] font-extrabold tracking-wider uppercase text-slate-800">
               Profil Pengguna &bull; SIPeKaK DPUPR
             </span>
           </div>
@@ -227,13 +228,6 @@ onUnmounted(() => {
               @saved="handleBiodataSaved"
               @notify="showNotif"
             />
-
-            <div
-              class="mt-6 pt-4 border-t border-sky-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-700/80 font-medium"
-            >
-              <span>SIPeKaK &bull; DPUPR Kab. Karimun</span>
-              <span class="font-mono font-bold text-slate-700">ID: Oultra29</span>
-            </div>
           </div>
         </div>
       </div>
@@ -250,3 +244,4 @@ onUnmounted(() => {
   font-weight: 800;
 }
 </style>
+

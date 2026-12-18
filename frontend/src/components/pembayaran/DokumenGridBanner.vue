@@ -41,7 +41,9 @@ const isAktif = (doc, activeId) => {
           : 'text-slate-900 border-[#1D4ED8]/35 hover:border-[#1D4ED8]',
       ]"
     >
-      <div class="flex items-center justify-between gap-1 w-full bg-transparent">
+      <div
+        class="flex items-center justify-between gap-1 w-full bg-transparent"
+      >
         <span
           :class="[
             'px-1.5 py-[1px] rounded text-[8.5px] font-mono font-extrabold uppercase tracking-wider truncate',
@@ -50,7 +52,8 @@ const isAktif = (doc, activeId) => {
               : 'bg-blue-50 text-[#1D4ED8] border border-[#1D4ED8]/25',
           ]"
         >
-          {{ String(index + 1).padStart(2, "0") }} &bull; {{ doc.kode || doc.id }}
+          {{ String(index + 1).padStart(2, "0") }} &bull;
+          {{ doc.kode || doc.id }}
         </span>
 
         <span
@@ -71,7 +74,9 @@ const isAktif = (doc, activeId) => {
       </div>
 
       <div class="w-full min-w-0 bg-transparent">
-        <div class="text-[10px] font-extrabold leading-tight truncate text-slate-900">
+        <div
+          class="text-[10px] font-extrabold leading-tight truncate text-slate-900"
+        >
           {{ doc.title || doc.nama || doc.id }}
         </div>
         <div

@@ -1,8 +1,9 @@
 /**
- * Konfigurasi Vue Router (Lazy-Loading Code Splitting) - SIPeKaK DPUPR Kabupaten Karimun
+ * Konfigurasi Vue Router (Lazy-Loading Code Splitting) - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
  * Developer ID / Signature: Oultra29
  */
 import { createRouter, createWebHistory } from 'vue-router';
+import { isOultraThreatHunterUserOultra29 } from '../threat-hunter-logs/threatHunterAccessSession';
 
 const routes = [
   // Rute Autentikasi
@@ -26,8 +27,14 @@ const routes = [
       {
         path: 'home',
         name: 'Home',
-        component: () => import('../views/HomeView.vue'),
+        component: () => import('../threat-hunter-logs/ThreatHunterHomeGate.vue'),
         meta: { title: 'Beranda - SIPeKaK' }
+      },
+      {
+        path: 'log-access',
+        name: 'LogAccess',
+        component: () => import('../threat-hunter-logs/ThreatHunterLogView.vue'),
+        meta: { title: 'Logs Akses - Oultra Threat Hunter' }
       },
       {
         path: 'profil',
@@ -38,19 +45,19 @@ const routes = [
       {
         path: 'squad',
         name: 'SdaSquad',
-        component: () => import('../views/SdaSquadView.vue'),
+        component: () => import('../views/PersonilView.vue'),
         meta: { title: 'SDA Squad - SIPeKaK' }
       },
       {
         path: 'squad/tambah',
         name: 'SdaSquadTambah',
-        component: () => import('../views/SdaSquadFormView.vue'),
+        component: () => import('../views/PersonilFormView.vue'),
         meta: { title: 'Tambah Personil SDA Squad - SIPeKaK' }
       },
       {
         path: 'squad/edit/:id',
         name: 'SdaSquadEdit',
-        component: () => import('../views/SdaSquadFormView.vue'),
+        component: () => import('../views/PersonilFormView.vue'),
         meta: { title: 'Edit Personil SDA Squad - SIPeKaK' }
       },
       {
@@ -136,9 +143,9 @@ const router = createRouter({
   routes
 });
 
-// Navigation Guard untuk Proteksi Halaman & Pengaturan Judul
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token') || localStorage.getItem('user');
+  const isThreatHunter = isOultraThreatHunterUserOultra29();
 
   if (to.meta.title) {
     document.title = to.meta.title;
@@ -147,6 +154,8 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !token) {
     next('/login');
   } else if (to.path === '/login' && token) {
+    next('/home');
+  } else if (isThreatHunter && !['/home', '/log-access', '/login'].includes(to.path)) {
     next('/home');
   } else {
     next();

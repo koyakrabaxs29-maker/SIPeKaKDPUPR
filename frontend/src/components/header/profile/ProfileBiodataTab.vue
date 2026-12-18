@@ -4,6 +4,7 @@
   Developer ID / Signature: Oultra29
 -->
 <script setup>
+import { getOultraGpsCoords } from "../../../utils/oultraGeo.js"; // [Oultra29]
 import { reactive, ref, watch } from 'vue';
 import axios from 'axios';
 
@@ -129,11 +130,11 @@ const simpanBiodata = async () => {
       class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100"
     >
       <div>
-        <h3 class="text-base font-extrabold text-slate-900">
+        <h3 class="text-base font-bold text-slate-900">
           Detail Informasi Pegawai
         </h3>
         <p class="text-xs text-blue-700/80 mt-0.5">
-          Data identitas akun pengguna yang terhubung dengan sistem SIPeKaK.
+          Data identitas pengguna SIPeKaK
         </p>
       </div>
 
@@ -141,7 +142,7 @@ const simpanBiodata = async () => {
         v-if="!isEditing"
         type="button"
         @click="mulaiEdit"
-        class="px-4 py-2 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+        class="px-4 py-2 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -158,16 +159,16 @@ const simpanBiodata = async () => {
     <!-- Mode Baca -->
     <div v-if="!isEditing" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="sm:col-span-2 p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
-        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-extrabold">
+        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-bold">
           Nama Lengkap
         </p>
-        <p class="text-sm font-extrabold text-slate-900 mt-1">
+        <p class="text-sm font-bold text-slate-900 mt-1">
           {{ namaTampil }}
         </p>
       </div>
 
       <div class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
-        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-extrabold">
+        <p class="text-[12px] text-blue-700 uppercase tracking-wider font-bold">
           Nomor Induk Pegawai (NIP)
         </p>
         <p class="text-sm font-mono font-bold text-sky-700 mt-1">
@@ -176,7 +177,7 @@ const simpanBiodata = async () => {
       </div>
 
       <div class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
-        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-extrabold">
+        <p class="text-[12px] text-blue-700 uppercase tracking-wider font-bold">
           Nomor WhatsApp
         </p>
         <p class="text-sm font-mono font-semibold text-slate-800 mt-1">
@@ -185,7 +186,7 @@ const simpanBiodata = async () => {
       </div>
 
       <div class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
-        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-extrabold">
+        <p class="text-[12px] text-blue-700 uppercase tracking-wider font-bold">
           Jabatan
         </p>
         <p class="text-sm font-bold text-slate-900 mt-1">
@@ -194,7 +195,7 @@ const simpanBiodata = async () => {
       </div>
 
       <div class="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-2xs">
-        <p class="text-[11px] text-blue-700 uppercase tracking-wider font-extrabold">
+        <p class="text-[12px] text-blue-700 uppercase tracking-wider font-bold">
           Alamat Email
         </p>
         <p class="text-sm font-bold text-slate-900 mt-1">
@@ -207,7 +208,7 @@ const simpanBiodata = async () => {
     <form v-else @submit.prevent="simpanBiodata" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="sm:col-span-2">
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-slate-800 mb-1.5">
             Nama Lengkap
           </label>
           <input
@@ -219,7 +220,7 @@ const simpanBiodata = async () => {
         </div>
 
         <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-800 mb-1.5">
             Nomor Induk Pegawai (NIP)
           </label>
           <input
@@ -231,7 +232,7 @@ const simpanBiodata = async () => {
         </div>
 
         <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-slate-800 mb-1.5">
             Nomor WhatsApp
           </label>
           <input
@@ -243,7 +244,7 @@ const simpanBiodata = async () => {
         </div>
 
         <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-slate-800 mb-1.5">
             Jabatan
           </label>
           <input
@@ -255,7 +256,7 @@ const simpanBiodata = async () => {
         </div>
 
         <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+          <label class="block text-[12px] font-bold uppercase tracking-wider text-slate-800 mb-1.5">
             Alamat Email
           </label>
           <input
@@ -278,7 +279,7 @@ const simpanBiodata = async () => {
         <button
           type="submit"
           :disabled="saving"
-          class="px-5 py-2 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 text-xs font-extrabold shadow-xs transition cursor-pointer disabled:opacity-60"
+          class="px-5 py-2 rounded-xl bg-white from-white to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-slate-900 text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-60"
         >
           {{ saving ? 'Menyimpan...' : 'Simpan' }}
         </button>

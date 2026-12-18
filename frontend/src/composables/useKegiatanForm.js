@@ -1,6 +1,6 @@
 /**
  * Composable Manajemen Form Input & Edit Kegiatan SDA
- * SIPeKaK DPUPR - Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
+ * SIPeKaK Bidang SDA - Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
  * Developer ID / Signature: Oultra29
  */
 import { ref, computed, onMounted } from "vue";

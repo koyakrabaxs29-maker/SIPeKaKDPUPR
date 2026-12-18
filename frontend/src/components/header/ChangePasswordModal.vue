@@ -5,6 +5,7 @@
   Developer ID / Signature: Oultra29
 -->
 <script setup>
+import { getOultraGpsCoords } from "../../utils/oultraGeo.js"; // [Oultra29]
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import SettingsSidebar from "./settings/SettingsSidebar.vue";
 import SecuritySettingsTab from "./settings/SecuritySettingsTab.vue";
@@ -107,7 +108,7 @@ onUnmounted(() => {
               class="font-extrabold w-3.5 h-3.5 rounded-full bg-[#27C93F] border border-black/20"
             ></span>
             <span
-              class="ml-3 text-[11px] font-extrabold tracking-wider uppercase text-amber-200"
+              class="ml-3 text-[11px] font-extrabold tracking-wider uppercase text-slate-800"
             >
               Pengaturan Sistem &bull; SIPeKaK DPUPR
             </span>
@@ -192,3 +193,4 @@ onUnmounted(() => {
   font-weight: 800;
 }
 </style>
+

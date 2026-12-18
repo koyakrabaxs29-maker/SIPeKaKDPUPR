@@ -201,6 +201,22 @@ const loading = ref(false);
 const showPassword = ref(false); // [Oultra29]
 const errorMessage = ref("");
 
+// [Oultra29] Konversi nilai pesan/error ke string aman agar tidak memunculkan [object Promise]
+const toSafeUiMessageOultra29 = (val, fallback) => {
+  if (!val || typeof val === 'function') return fallback;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === '[object Promise]' || trimmed === '[object Object]') {
+      return fallback;
+    }
+    return trimmed;
+  }
+  if (typeof val === 'object' && typeof val.message === 'string' && val.message.trim()) {
+    return val.message.trim();
+  }
+  return fallback;
+};
+
 const form = ref({
   nip: "",
   password: "",
@@ -242,7 +258,7 @@ const handleSubmit = async () => {
     if (result?.success && result?.token) {
       completeLoginSession(result);
     } else {
-      errorMessage.value = result?.message || "NIP atau password salah.";
+      errorMessage.value = toSafeUiMessageOultra29(result?.message, "NIP atau password salah.");
     }
   } catch (err) {
     console.error("[Oultra29] Login Error:", err);
@@ -268,7 +284,7 @@ const handleVerifyOtp = async () => {
     if (result?.success && result?.token) {
       completeLoginSession(result);
     } else {
-      errorMessage.value = result?.message || "Kode OTP tidak valid.";
+      errorMessage.value = toSafeUiMessageOultra29(result?.message, "Kode OTP tidak valid.");
     }
   } catch (err) {
     console.error("[Oultra29] MFA Verify Error:", err);
@@ -296,3 +312,4 @@ const resetMfa = () => {
   font-weight: 800;
 }
 </style>
+

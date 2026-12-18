@@ -1,3 +1,4 @@
+import { getOultraGpsCoords } from "../utils/oultraGeo.js"; // [Oultra29]
 /**
 - Composable Manajemen Profil & Keamanan Akun Pengguna
 - SIPeKaK DPUPR - Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun
@@ -54,9 +55,28 @@ export function useUserProfile() {
     konfirmasiPassword: "",
   });
 
+// [Oultra29] Konversi nilai pesan/error ke string aman agar tidak memunculkan [object Promise]
+const toSafeUiMessageOultra29 = (val, fallback) => {
+  if (!val || typeof val === 'function') return fallback;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === '[object Promise]' || trimmed === '[object Object]') {
+      return fallback;
+    }
+    return trimmed;
+  }
+  if (typeof val === 'object' && typeof val.message === 'string' && val.message.trim()) {
+    return val.message.trim();
+  }
+  return fallback;
+};
+
   const showNotif = (type, message) => {
     notif.type = type;
-    notif.message = message;
+    notif.message = toSafeUiMessageOultra29(
+      message,
+      type === "error" ? "Terjadi kesalahan pada proses profil." : "Perubahan berhasil diproses."
+    );
     notif.show = true;
     setTimeout(() => {
       notif.show = false;
@@ -280,10 +300,7 @@ export function useUserProfile() {
       isEditing.value = false;
       showNotif("success", "Data profil pengguna berhasil disimpan.");
     } catch (err) {
-      showNotif(
-        "error",
-        err.response?.data?.message || "Gagal menyimpan perubahan profil.",
-      );
+      showNotif("error", toSafeUiMessageOultra29(err?.response?.data?.message, "Gagal menyimpan perubahan profil."));
     } finally {
       saving.value = false;
     }
@@ -327,11 +344,7 @@ export function useUserProfile() {
       formPassword.konfirmasiPassword = "";
       showNotif("success", "Kata sandi akun berhasil diperbarui.");
     } catch (err) {
-      showNotif(
-        "error",
-        err.response?.data?.message ||
-          "Gagal memperbarui kata sandi. Periksa kembali password lama Anda.",
-      );
+      showNotif("error", toSafeUiMessageOultra29(err?.response?.data?.message, "Gagal memperbarui kata sandi. Periksa kembali password lama Anda."));
     } finally {
       saving.value = false;
     }
@@ -371,3 +384,4 @@ export function useUserProfile() {
     kembaliKeSebelumnya,
   };
 }
+

@@ -6,7 +6,7 @@ const cleanNamaPekerjaanText = (v) => String(v || "").replace(/^[s*-s*]s*[-–]?
 /**
  * Komponen Pemilih Judul Pekerjaan (Full-Bleed Tema Segar SDA)
  * Hanya menampilkan pekerjaan yang sudah memiliki kontrak & mendukung pencarian sambil mengetik.
- * SIPeKaK DPUPR Kabupaten Karimun
+ * SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
  * Developer ID / Signature: Oultra29
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -289,18 +289,18 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
 <template>
   <section
     data-developer-id="Oultra29"
-    class="sda-full-bleed print:hidden bg-white bg-transparent bg-transparent bg-transparent border-y border-sky-200/90 shadow-none,182,212,0.08)]"
+    class="sda-full-bleed print:hidden bg-gradient-to-r from-cyan-50 via-teal-50/90 to-sky-50 border-y border-cyan-200/90 shadow-[0_8px_24px_rgba(6,182,212,0.08)]"
   >
     <div class="sda-inner py-3 sm:py-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <label
             for="input-cari-judul-pekerjaan"
-            class="block font-normal text-slate-900 text-sm sm:text-base mt-0.5"
+            class="block font-normal text-teal-950 text-sm sm:text-base mt-0.5"
           >
             Pilih Judul Pekerjaan
           </label>
-          <p class="text-[11px] text-slate-700/85">
+          <p class="text-[11px] text-teal-800/85">
             Menampilkan {{ contractedKegiatanList.length }} pekerjaan berkontrak &bull; Ketik judul untuk mencari cepat
           </p>
         </div>
@@ -308,7 +308,7 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
         <div class="flex flex-wrap items-center gap-2">
           <span
             v-if="pembayaranId"
-            class="px-3 py-1 rounded-md text-[11px] font-normal bg-transparent text-slate-900 border border-blue-300"
+            class="px-3 py-1 rounded-full text-[11px] font-normal bg-emerald-100 text-emerald-800 border border-emerald-300"
           >
             Data Pembayaran Tersimpan (ID #{{ pembayaranId }})
           </span>
@@ -332,7 +332,7 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
             @focus="handleSearchFocus"
             @input="handleSearchInput"
             @keydown="handleKeyDown"
-            class="w-full bg-white border-2 border-sky-300 rounded-xl pl-3.5 pr-20 py-2.5 text-xs font-normal text-slate-900 placeholder:font-medium placeholder:text-blue-700/65 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none shadow-none disabled:opacity-60"
+            class="w-full bg-white border-2 border-cyan-300 rounded-xl pl-3.5 pr-20 py-2.5 text-xs font-normal text-teal-950 placeholder:font-medium placeholder:text-teal-700/65 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 focus:outline-none shadow-xs disabled:opacity-60"
           />
 
           <div class="absolute right-2.5 flex items-center gap-1">
@@ -341,7 +341,7 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
               type="button"
               @click.stop="clearSelectedKegiatan"
               title="Bersihkan pilihan / pencarian"
-              class="px-2 py-0.5 rounded-md text-[11px] font-normal text-slate-600 hover:text-rose-700 bg-transparent transition cursor-pointer"
+              class="px-2 py-0.5 rounded-md text-[11px] font-normal text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
             >
               Reset
             </button>
@@ -350,20 +350,28 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
               :disabled="loadingInit"
               @click.stop="isDropdownOpen = !isDropdownOpen"
               title="Tampilkan / sembunyikan daftar pekerjaan berkontrak"
-              class="px-1.5 py-1 rounded-md text-slate-700 bg-transparent transition cursor-pointer"
+              class="px-1.5 py-1 rounded-md text-teal-800 hover:bg-cyan-100/70 transition cursor-pointer"
             >
-              
+              <svg
+                class="w-4 h-4 transition-transform duration-150"
+                :class="isDropdownOpen ? 'rotate-180' : ''"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
           </div>
         </div>
 
         <div
           v-if="isDropdownOpen && !loadingInit"
-          class="absolute left-0 right-0 mt-1.5 z-40 max-h-72 overflow-y-auto rounded-xl bg-white border-2 border-sky-300 shadow-none divide-y divide-cyan-100"
+          class="absolute left-0 right-0 mt-1.5 z-40 max-h-72 overflow-y-auto rounded-xl bg-white border-2 border-cyan-300 shadow-2xl divide-y divide-cyan-100"
         >
           <div
             v-if="filteredOptions.length === 0"
-            class="px-4 py-4 text-xs text-center text-slate-700/80 italic"
+            class="px-4 py-4 text-xs text-center text-teal-800/80 italic"
           >
             {{
               contractedKegiatanList.length === 0
@@ -381,31 +389,31 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
             class="w-full text-left px-3.5 py-2.5 transition cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5"
             :class="[
               String(item.id) === String(modelValue)
-                ? 'bg-transparent'
+                ? 'bg-teal-50/90'
                 : idx === highlightedIndex
-                ? 'bg-transparent'
-                : 'bg-transparent',
+                ? 'bg-cyan-50'
+                : 'hover:bg-cyan-50/70',
             ]"
           >
             <div class="space-y-0.5 min-w-0 flex-1">
-              <p class="text-xs font-normal text-slate-900 leading-snug">
+              <p class="text-xs font-normal text-teal-950 leading-snug">
                 {{ getItemTitle(item) }}
               </p>
-              <div class="flex flex-wrap items-center gap-2 text-[10.5px] text-slate-700/85">
+              <div class="flex flex-wrap items-center gap-2 text-[10.5px] text-teal-800/85">
                 <span v-if="item.kode_rekening" class="font-mono font-normal text-amber-800">
                   Rek: {{ item.kode_rekening }}
                 </span>
                 <span v-if="item.penyedia_jasa && item.penyedia_jasa !== '-'" class="font-normal text-slate-900">
                   &bull; {{ item.penyedia_jasa }}
                 </span>
-                <span v-if="item.nomor_kontrak" class="font-mono text-sky-800">
+                <span v-if="item.nomor_kontrak" class="font-mono text-cyan-800">
                   &bull; SPK/Kontrak: {{ item.nomor_kontrak }}
                 </span>
               </div>
             </div>
 
             <div class="text-left sm:text-right shrink-0">
-              <span class="inline-block px-2 py-0.5 rounded-md bg-white border border-blue-200 font-mono text-[11px] font-normal text-slate-900">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-mono text-[11px] font-normal text-emerald-800">
                 {{ formatRupiah(getItemContractValue(item)) }}
               </span>
             </div>
@@ -416,11 +424,11 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
       <!-- Ringkasan Data Otomatis dari SIPD & Kontrak -->
       <div
         v-if="selectedItem"
-        class="rounded-2xl bg-white/95 border border-sky-200 p-3 space-y-2 text-xs shadow-none"
+        class="rounded-2xl bg-white/95 border border-cyan-200 p-3 space-y-2 text-xs shadow-xs"
       >
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div
-            class="p-2 rounded-lg bg-transparent border border-amber-200/70"
+            class="p-2 rounded-lg bg-amber-50/70 border border-amber-200/70"
           >
             <span class="text-[10px] font-normal uppercase text-amber-800 block"
               >Nomor DPA / DPPA</span
@@ -433,7 +441,7 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
               }}
             </span>
           </div>
-          <div class="p-2 rounded-lg bg-transparent border border-sky-200/70">
+          <div class="p-2 rounded-lg bg-sky-50/70 border border-sky-200/70">
             <span class="text-[10px] font-normal uppercase text-sky-800 block"
               >Rek. Bidang / Kegiatan</span
             >
@@ -442,31 +450,31 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
               {{ formData.kode_kegiatan || "-" }}
             </span>
           </div>
-          <div class="p-2 rounded-lg bg-transparent border border-sky-200/70">
-            <span class="text-[10px] font-normal uppercase text-sky-800 block"
+          <div class="p-2 rounded-lg bg-cyan-50/70 border border-cyan-200/70">
+            <span class="text-[10px] font-normal uppercase text-cyan-800 block"
               >Rek. Sub Kegiatan</span
             >
-            <span class="font-mono font-normal text-sky-900">
+            <span class="font-mono font-normal text-cyan-900">
               {{ formData.kode_sub_kegiatan || "-" }}
             </span>
           </div>
           <div
-            class="p-2 rounded-lg bg-white/70 border border-blue-200/70"
+            class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/70"
           >
-            <span class="text-[10px] font-normal uppercase text-slate-900 block"
+            <span class="text-[10px] font-normal uppercase text-emerald-800 block"
               >No. Rekening Pekerjaan</span
             >
-            <span class="font-mono font-normal text-slate-900">
+            <span class="font-mono font-normal text-emerald-900">
               {{ formData.kode_rekening || "-" }}
             </span>
           </div>
         </div>
 
         <div
-          class="pt-2 border-t border-sky-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t-4 border-blue-600"
+          class="pt-2 border-t border-cyan-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
         >
           <div>
-            <span class="text-[10px] uppercase text-blue-700/75 block"
+            <span class="text-[10px] uppercase text-teal-700/75 block"
               >Pagu Anggaran DPA</span
             >
             <span class="font-mono font-normal text-amber-900">
@@ -476,17 +484,17 @@ import { formatDecimalId } from "../../utils/formatAngkaId";
             </span>
           </div>
           <div>
-            <span class="text-[10px] uppercase text-blue-700/75 block"
+            <span class="text-[10px] uppercase text-teal-700/75 block"
               >Nilai Kontrak / SPK</span
             >
-            <span class="font-mono font-normal text-slate-900">
+            <span class="font-mono font-normal text-teal-950">
               {{
                 `Rp ${formatDecimalId(formData.nilai_kontrak || selectedItem.nilai_kontrak)}`
               }}
             </span>
           </div>
           <div>
-            <span class="text-[10px] uppercase text-blue-700/75 block"
+            <span class="text-[10px] uppercase text-teal-700/75 block"
               >Penyedia Jasa</span
             >
             <span class="font-normal text-slate-900">

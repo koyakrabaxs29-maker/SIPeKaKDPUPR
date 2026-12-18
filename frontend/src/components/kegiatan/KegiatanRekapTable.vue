@@ -1,6 +1,6 @@
 <!--
   Tabel Rekapitulasi Pekerjaan / Kegiatan Bidang SDA
-  SIPeKaK DPUPR - Kabupaten Karimun
+  SIPeKaK Bidang SDA - DPUPR Kabupaten Karimun
   Developer ID / Signature: Oultra29
 -->
 <script setup>
@@ -127,18 +127,18 @@ const toggleRowSelection = (id, checked) => {
 <template>
   <section
     data-developer-id="Oultra29"
-    class="sda-full-bleed bg-white/95 backdrop-blur-xl border-y border-sky-200/90 shadow-none,182,212,0.08)]"
+    class="sda-full-bleed bg-white/95 backdrop-blur-xl border-y border-cyan-200/90 shadow-[0_10px_30px_rgba(6,182,212,0.08)]"
   >
     <div
       v-if="selectedIds.length > 0"
-      class="bg-transparent border-b border-rose-200"
+      class="bg-rose-50 border-b border-rose-200"
     >
       <div
         class="sda-inner py-3 flex flex-wrap items-center justify-between gap-3"
       >
         <div class="flex items-center gap-2.5 text-xs">
           <span
-            class="px-2.5 py-1 rounded-lg bg-transparent border border-rose-300 font-normal text-rose-800"
+            class="px-2.5 py-1 rounded-lg bg-rose-100 border border-rose-300 font-normal text-rose-800"
           >
             {{ selectedIds.length }} Pekerjaan Dipilih
           </span>
@@ -151,7 +151,7 @@ const toggleRowSelection = (id, checked) => {
           <button
             type="button"
             @click="emit('update:selectedIds', [])"
-            class="px-3 py-1.5 rounded-lg bg-white bg-transparent text-rose-800 border border-rose-200 text-xs font-normal transition cursor-pointer"
+            class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-100/70 text-rose-800 border border-rose-200 text-xs font-normal transition cursor-pointer"
           >
             Batal
           </button>
@@ -159,7 +159,7 @@ const toggleRowSelection = (id, checked) => {
             type="button"
             :disabled="isBulkDeleting"
             @click="emit('bulk-delete')"
- class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-transparent disabled:opacity-50 text-slate-900 text-xs font-normal shadow-none transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-normal shadow-xs transition cursor-pointer"
           >
             <svg
               class="w-3.5 h-3.5"
@@ -191,7 +191,7 @@ const toggleRowSelection = (id, checked) => {
         <table class="w-full text-left border-collapse">
           <thead>
             <tr
-              class="bg-transparent border-b-2 border-sky-200/90 text-[11px] font-normal text-slate-900 uppercase tracking-wider"
+              class="bg-cyan-50/80 border-b-2 border-cyan-200/90 text-[11px] font-normal text-teal-950 uppercase tracking-wider"
             >
               <th class="px-3 py-3.5 text-center w-10">
                 <input
@@ -200,7 +200,7 @@ const toggleRowSelection = (id, checked) => {
                   :indeterminate="isIndeterminate"
                   @change="emit('toggle-select-all', $event)"
                   title="Pilih Semua Pekerjaan"
-                  class="w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  class="w-4 h-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
               </th>
               <th class="px-2.5 py-3.5 text-center w-12">No.</th>
@@ -218,12 +218,12 @@ const toggleRowSelection = (id, checked) => {
             </tr>
           </thead>
           <tbody
-            class="divide-y divide-cyan-100 text-xs font-normal text-slate-900"
+            class="divide-y divide-cyan-100 text-xs font-normal text-teal-950"
           >
             <tr v-if="loading">
               <td
                 colspan="9"
-                class="px-8 py-10 text-center text-blue-700/75 italic"
+                class="px-8 py-10 text-center text-teal-700/75 italic"
               >
                 Memuat Data Rekapitulasi Pekerjaan...
               </td>
@@ -231,7 +231,7 @@ const toggleRowSelection = (id, checked) => {
             <tr v-else-if="totalItems === 0">
               <td
                 colspan="9"
-                class="px-8 py-12 text-center text-blue-700/75 space-y-3"
+                class="px-8 py-12 text-center text-teal-700/75 space-y-3"
               >
                 <p class="italic">
                   Belum ada data pekerjaan pada kategori {{ currentKategori }}.
@@ -243,24 +243,24 @@ const toggleRowSelection = (id, checked) => {
               v-for="(item, index) in paginatedKegiatanList"
               :key="item.id || (rowStartIndex + index)"
               :class="[
- selectedIds.includes(item.id)
- ? 'bg-transparent'
- : 'bg-transparent',
- 'transition duration-150',
- ]"
+                selectedIds.includes(item.id)
+                  ? 'bg-rose-50/80'
+                  : 'hover:bg-cyan-50/50',
+                'transition duration-150',
+              ]"
             >
               <td class="px-3 py-4 text-center align-top" @click.stop>
                 <input
                   type="checkbox"
                   :checked="selectedIds.includes(item.id)"
                   @change="toggleRowSelection(item.id, $event.target.checked)"
-                  class="w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  class="w-4 h-4 rounded border-teal-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
               </td>
 
               <td class="px-2.5 py-4 text-center align-top">
                 <span
-                  class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-transparent border border-blue-200/80 text-slate-700 text-[11px] font-normal"
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-teal-50 border border-teal-200/80 text-teal-800 text-[11px] font-normal"
                 >
                   {{ rowStartIndex + index + 1 }}
                 </span>
@@ -269,11 +269,11 @@ const toggleRowSelection = (id, checked) => {
               <td class="px-3.5 py-4 align-top">
                 <span
                   v-if="getKodeRek(item)"
-                  class="inline-block px-2 py-0.5 rounded bg-transparent border border-amber-200 font-mono text-[10px] font-normal text-amber-800 mb-1"
+                  class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 font-mono text-[10px] font-normal text-amber-800 mb-1"
                 >
                   {{ getKodeRek(item) }}
                 </span>
-                <p class="text-[11px] text-slate-800/90 font-normal leading-snug">
+                <p class="text-[11px] text-teal-900/90 font-normal leading-snug">
                   {{ getUraianRek(item) || "-" }}
                 </p>
               </td>
@@ -281,12 +281,12 @@ const toggleRowSelection = (id, checked) => {
               <td class="px-3.5 py-4 align-top">
                 <span
                   v-if="getKodeKeg(item)"
-                  class="inline-block px-2 py-0.5 rounded bg-transparent border border-blue-200 font-mono text-[10px] font-normal text-slate-700 mb-1"
+                  class="inline-block px-2 py-0.5 rounded bg-teal-50 border border-teal-200 font-mono text-[10px] font-normal text-teal-800 mb-1"
                 >
                   {{ getKodeKeg(item) }}
                 </span>
                 <p
-                  class="font-normal text-slate-900 leading-snug text-[11.5px]"
+                  class="font-normal text-teal-950 leading-snug text-[11.5px]"
                 >
                   {{ getNamaKeg(item) || "-" }}
                 </p>
@@ -295,21 +295,21 @@ const toggleRowSelection = (id, checked) => {
               <td class="px-3.5 py-4 align-top">
                 <span
                   v-if="getKodeSub(item)"
-                  class="inline-block px-2 py-0.5 rounded bg-transparent border border-sky-200 font-mono text-[10px] font-normal text-sky-800 mb-1"
+                  class="inline-block px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200 font-mono text-[10px] font-normal text-cyan-800 mb-1"
                 >
                   {{ getKodeSub(item) }}
                 </span>
-                <p class="font-normal text-slate-900 leading-snug text-[11.5px]">
+                <p class="font-normal text-teal-950 leading-snug text-[11.5px]">
                   {{ getNamaSub(item) || "-" }}
                 </p>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
                   <span
                     v-if="item.sumber_dana"
-                    class="inline-block px-2 py-0.5 rounded-md bg-transparent border border-blue-200/80 text-[10px] font-normal text-slate-700"
+                    class="inline-block px-2 py-0.5 rounded-md bg-teal-50/90 border border-teal-200/80 text-[10px] font-normal text-teal-800"
                   >
                     {{ item.sumber_dana }}
                   </span>
-                  <span class="text-[10px] font-mono text-blue-700/80">
+                  <span class="text-[10px] font-mono text-teal-700/80">
                     TA {{ item.tahun_anggaran || 2026 }}
                   </span>
                 </div>
@@ -320,7 +320,7 @@ const toggleRowSelection = (id, checked) => {
                   <button
                     type="button"
                     @click="emit('toggle-action-menu', item.id)"
-                    class="group/pkg text-left font-normal text-slate-900 hover:text-sky-700 transition cursor-pointer focus:outline-none text-[12px] leading-snug"
+                    class="group/pkg text-left font-normal text-teal-950 hover:text-cyan-700 transition cursor-pointer focus:outline-none text-[12px] leading-snug"
                     title="Klik untuk Edit atau Hapus pekerjaan ini"
                   >
                     <span
@@ -333,19 +333,19 @@ const toggleRowSelection = (id, checked) => {
 
                 <p
                   v-if="item.lokasi && item.lokasi !== 'Kabupaten Karimun'"
-                  class="text-[10.5px] text-blue-700/85 mt-1"
+                  class="text-[10.5px] text-teal-700/85 mt-1"
                 >
                   Lokasi: {{ item.lokasi }}
                 </p>
 
                 <div
                   v-if="activeActionRowId === item.id"
-                  class="mt-2 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-sky-200 shadow-none z-30"
+                  class="mt-2 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-cyan-200 shadow-lg z-30"
                 >
                   <button
                     type="button"
                     @click="emit('edit', item.id)"
- class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-transparent text-amber-800 border border-amber-200 text-[11px] font-normal transition cursor-pointer"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-normal transition cursor-pointer"
                   >
                     <span>Edit</span>
                   </button>
@@ -353,7 +353,7 @@ const toggleRowSelection = (id, checked) => {
                   <button
                     type="button"
                     @click="emit('delete', item.id, getJudulPekerjaan(item))"
- class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-transparent text-rose-700 border border-rose-200 text-[11px] font-normal transition cursor-pointer"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-normal transition cursor-pointer"
                   >
                     <span>Hapus</span>
                   </button>
@@ -361,7 +361,7 @@ const toggleRowSelection = (id, checked) => {
                   <button
                     type="button"
                     @click="emit('close-action-menu')"
-                    class="px-2 py-1 rounded-lg text-blue-600 bg-transparent text-[11px] font-normal transition cursor-pointer"
+                    class="px-2 py-1 rounded-lg text-teal-600 hover:bg-teal-50 text-[11px] font-normal transition cursor-pointer"
                     title="Tutup"
                   >
                     &times;
@@ -376,24 +376,24 @@ const toggleRowSelection = (id, checked) => {
               </td>
 
               <td
-                class="px-3.5 py-4 text-right align-top font-mono font-normal text-sky-700 whitespace-nowrap"
+                class="px-3.5 py-4 text-right align-top font-mono font-normal text-cyan-700 whitespace-nowrap"
               >
                 {{ formatRupiahList(getNilaiKontrak(item)) }}
               </td>
 
-              <td class="px-3.5 py-4 align-top text-slate-800">
+              <td class="px-3.5 py-4 align-top text-teal-900">
                 <p class="font-normal leading-snug">
                   {{ item.penyedia_jasa || item.pelaksana || "-" }}
                 </p>
                 <p
                   v-if="item.nomor_kontrak"
-                  class="text-[10.5px] font-mono text-blue-700/80 mt-0.5"
+                  class="text-[10.5px] font-mono text-teal-700/80 mt-0.5"
                 >
                   {{ item.nomor_kontrak }}
                 </p>
                 <p
                   v-if="item.tanggal_kontrak || item.tanggal_selesai_kontrak"
-                  class="text-[10px] font-mono text-blue-700/75 mt-0.5"
+                  class="text-[10px] font-mono text-teal-700/75 mt-0.5"
                 >
                   {{ formatDateShort(item.tanggal_kontrak) }} &ndash;
                   {{ formatDateShort(item.tanggal_selesai_kontrak) }}
@@ -401,7 +401,7 @@ const toggleRowSelection = (id, checked) => {
               </td>
             </tr>
           </tbody>
- <tfoot v-if="!loading && totalItems > 0" class="bg-transparent border-transparent text-xs font-normal text-slate-900">
+          <tfoot v-if="!loading && totalItems > 0" class="bg-cyan-50/60 border-t-2 border-cyan-200 text-xs font-normal text-teal-950">
             <tr>
               <td colspan="6" class="px-3.5 py-3 text-right uppercase tracking-wider text-[11px]">
                 Total {{ currentKategori }} ({{ totalItems }} Pekerjaan &bull; Hal {{ currentPage }}/{{ totalPages }})
@@ -409,7 +409,7 @@ const toggleRowSelection = (id, checked) => {
               <td class="px-3.5 py-3 text-right font-mono text-amber-800 whitespace-nowrap">
                 {{ formatRupiahList(totalPagu) }}
               </td>
-              <td class="px-3.5 py-3 text-right font-mono text-sky-800 whitespace-nowrap">
+              <td class="px-3.5 py-3 text-right font-mono text-cyan-800 whitespace-nowrap">
                 {{ formatRupiahList(totalKontrak) }}
               </td>
               <td class="px-3.5 py-3"></td>
@@ -421,10 +421,10 @@ const toggleRowSelection = (id, checked) => {
       <!-- Developer ID: Oultra29 — Navigasi halaman 20 baris per halaman -->
       <div
         v-if="!loading && totalItems > PAGE_SIZE"
-        class="mt-2 px-3 py-3 border-t border-sky-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+        class="mt-2 px-3 py-3 border-t border-cyan-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
       >
-        <p class="text-slate-700 font-normal">
-          {{ displayRangeText }} <span class="text-blue-600/80">(Maks. {{ PAGE_SIZE }} baris / halaman)</span>
+        <p class="text-teal-800 font-normal">
+          {{ displayRangeText }} <span class="text-teal-600/80">(Maks. {{ PAGE_SIZE }} baris / halaman)</span>
         </p>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -432,22 +432,22 @@ const toggleRowSelection = (id, checked) => {
             type="button"
             :disabled="currentPage <= 1"
             @click="goToPage(currentPage - 1)"
- class="px-3 py-1.5 rounded-lg border border-transparent bg-transparent disabled:opacity-45 text-slate-800 font-normal transition cursor-pointer disabled:cursor-not-allowed"
+            class="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white hover:bg-cyan-50 disabled:opacity-45 text-teal-900 font-normal transition cursor-pointer disabled:cursor-not-allowed"
           >
             Sebelumnya
           </button>
 
-          <button :aria-current="page === currentPage ? 'page' : undefined" :data-active="page === currentPage ? 'true' : 'false'"
+          <button
             v-for="page in pageNumbers"
             :key="page"
             type="button"
             @click="goToPage(page)"
             class="min-w-[34px] px-2.5 py-1.5 rounded-lg border font-normal transition cursor-pointer"
             :class="
- page === currentPage
- ? 'bg-transparent text-slate-900 border-transparent shadow-none'
- : 'bg-transparent text-slate-800 border-transparent bg-transparent'
- "
+              page === currentPage
+                ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                : 'bg-white text-teal-900 border-cyan-200 hover:bg-cyan-50'
+            "
           >
             {{ page }}
           </button>
@@ -456,7 +456,7 @@ const toggleRowSelection = (id, checked) => {
             type="button"
             :disabled="currentPage >= totalPages"
             @click="goToPage(currentPage + 1)"
- class="px-3 py-1.5 rounded-lg border border-transparent bg-transparent disabled:opacity-45 text-slate-800 font-normal transition cursor-pointer disabled:cursor-not-allowed"
+            class="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white hover:bg-cyan-50 disabled:opacity-45 text-teal-900 font-normal transition cursor-pointer disabled:cursor-not-allowed"
           >
             Berikutnya
           </button>

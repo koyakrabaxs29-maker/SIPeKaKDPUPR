@@ -5,46 +5,10 @@
  * Developer ID: Oultra29
  */
 
-const stripKodeRekening = (text) =>
-  String(text || "")
-    .replace(/\b\d+(?:\s*\.\s*\d+){2,}\b/g, " ")
-    .replace(/\b\d+\.\d{4,}\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const parseCurrencyValue = (rawStr) => {
-  if (typeof rawStr === "number") return Number.isFinite(rawStr) ? Math.round(rawStr) : 0;
-  let s = String(rawStr || "").replace(/rp/gi, "").replace(/\s+/g, "").trim();
-  if (!s) return 0;
-  const isNegative = s.startsWith("-") || (s.startsWith("(") && s.endsWith(")"));
-  s = s.replace(/[()]/g, "").replace(/^-/, "");
-  if (!s) return 0;
-
-  let num = 0;
-  if (s.includes(",")) {
-    const [intPart, decPart] = s.split(",");
-    const cleanInt = (intPart || "").replace(/\./g, "").replace(/[^0-9]/g, "");
-    const cleanDec = (decPart || "").replace(/[^0-9]/g, "");
-    num = Number(cleanDec ? `${cleanInt}.${cleanDec}` : cleanInt);
-  } else {
-    const parts = s.split(".");
-    if (parts.length > 1) {
-      const last = parts[parts.length - 1];
-      if (last.length === 2 && parts.length >= 3) {
-        const cleanInt = parts.slice(0, -1).join("").replace(/[^0-9]/g, "");
-        num = Number(`${cleanInt}.${last.replace(/[^0-9]/g, "")}`);
-      } else {
-        num = Number(parts.join("").replace(/[^0-9]/g, ""));
-      }
-    } else {
-      num = Number(s.replace(/[^0-9]/g, ""));
-    }
-  }
-
-  if (!Number.isFinite(num)) return 0;
-  const rounded = Math.round(num);
-  return isNegative ? -rounded : rounded;
-};
+import {
+  stripRekeningCodesOultra29 as stripKodeRekening,
+  parseCurrencyValueOultra29 as parseCurrencyValue,
+} from "./parserCommonHelper.js"; // [Oultra29]
 
 const isCurrencyToken = (str) =>
   /^-?\d{1,3}(?:\.\d{3})+(?:[.,]\d{1,2})?$/.test(String(str || "").trim());

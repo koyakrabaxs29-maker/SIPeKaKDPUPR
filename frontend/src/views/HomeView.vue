@@ -27,8 +27,16 @@ const {
 </script>
 
 <template>
-  <div data-developer-id="Oultra29" class="w-full space-y-6 pb-12">
+  <div data-developer-id="Oultra29" class="w-full pb-12">
     <DashboardHeroBanner :loading="loading" :summary="summary" />
+
+    
+    <!-- Oultra29: Space pembatas tipis gradasi hijau tosca lembut antara banner & tabel rekap -->
+    <div
+      data-oultra29-soft-divider="true"
+      aria-hidden="true"
+      class="sda-full-bleed h-3 sm:h-3.5 bg-gradient-to-r from-teal-500/15 via-cyan-400/15 to-emerald-400/15 border-y border-teal-500/15"
+    ></div>
 
     <DashboardRecentActivitiesTable
       :loading="loading"
@@ -76,3 +84,5 @@ const {
   stroke: #1e293b;
 }
 </style>
+
+

@@ -110,8 +110,7 @@ const unpackPembayaranRecord = (item) => {
   const keg =
     item.kegiatan && typeof item.kegiatan === "object" ? item.kegiatan : {};
   const kegExtra = parseJsonSafe(keg.extra_data);
-  const dpa =
-    {};
+  const dpa = {};
 
   const gabungan = {
     ...dpa,
@@ -175,7 +174,7 @@ const unpackPembayaranRecord = (item) => {
       gabungan.nilai_kontrak ??
         gabungan.harga_borongan ??
         keg.nilai_kontrak ??
-        0
+        0,
     ) || 0;
   gabungan.harga_borongan = gabungan.nilai_kontrak;
 
@@ -184,7 +183,7 @@ const unpackPembayaranRecord = (item) => {
       gabungan.jumlah_pembayaran ??
         gabungan.nilai_pembayaran ??
         gabungan.nilai_kontrak ??
-        0
+        0,
     ) || 0;
 
   gabungan.nama_ppk = gabungan.nama_ppk || gabungan.ppk_nama || "";
@@ -197,26 +196,37 @@ const unpackPembayaranRecord = (item) => {
   gabungan.nip_pptk = gabungan.nip_pptk || gabungan.pptk_nip || "";
   gabungan.pptk_nip = gabungan.nip_pptk;
 
-  gabungan.nama_pa_kpa = gabungan.nama_pa_kpa || gabungan.pa_kpa_nama || gabungan.nama_kpa || "";
-  gabungan.nip_pa_kpa = gabungan.nip_pa_kpa || gabungan.pa_kpa_nip || gabungan.nip_kpa || "";
+  gabungan.nama_pa_kpa =
+    gabungan.nama_pa_kpa || gabungan.pa_kpa_nama || gabungan.nama_kpa || "";
+  gabungan.nip_pa_kpa =
+    gabungan.nip_pa_kpa || gabungan.pa_kpa_nip || gabungan.nip_kpa || "";
 
-  gabungan.nama_bendahara = gabungan.nama_bendahara || gabungan.bendahara_nama || "";
-  gabungan.nip_bendahara = gabungan.nip_bendahara || gabungan.bendahara_nip || "";
+  gabungan.nama_bendahara =
+    gabungan.nama_bendahara || gabungan.bendahara_nama || "";
+  gabungan.nip_bendahara =
+    gabungan.nip_bendahara || gabungan.bendahara_nip || "";
 
-  gabungan.nama_ppk_keuangan = gabungan.nama_ppk_keuangan || gabungan.ppk_keuangan_nama || "";
-  gabungan.nip_ppk_keuangan = gabungan.nip_ppk_keuangan || gabungan.ppk_keuangan_nip || "";
+  gabungan.nama_ppk_keuangan =
+    gabungan.nama_ppk_keuangan || gabungan.ppk_keuangan_nama || "";
+  gabungan.nip_ppk_keuangan =
+    gabungan.nip_ppk_keuangan || gabungan.ppk_keuangan_nip || "";
 
   gabungan.kode_bidang = gabungan.kode_bidang || "1 . 03 . 02";
-  gabungan.kode_rekening = gabungan.kode_rekening || gabungan.no_rekening_pekerjaan_1 || "";
+  gabungan.kode_rekening =
+    gabungan.kode_rekening || gabungan.no_rekening_pekerjaan_1 || "";
   gabungan.nomor_dppa = gabungan.nomor_dppa || gabungan.nomor_dpa || "";
   gabungan.nomor_dpa = gabungan.nomor_dppa;
 
   gabungan.terbilang_kontrak =
     gabungan.terbilang_kontrak ||
-    (gabungan.nilai_kontrak > 0 ? angkaKeTerbilang(gabungan.nilai_kontrak) : "");
+    (gabungan.nilai_kontrak > 0
+      ? angkaKeTerbilang(gabungan.nilai_kontrak)
+      : "");
   gabungan.terbilang_pembayaran =
     gabungan.terbilang_pembayaran ||
-    (gabungan.jumlah_pembayaran > 0 ? angkaKeTerbilang(gabungan.jumlah_pembayaran) : "");
+    (gabungan.jumlah_pembayaran > 0
+      ? angkaKeTerbilang(gabungan.jumlah_pembayaran)
+      : "");
 
   return gabungan;
 };
@@ -253,10 +263,10 @@ const filteredPembayaran = computed(() => {
   return list.filter((item) => {
     const nama = getNamaPekerjaan(item).toLowerCase();
     const penyedia = String(
-      item.nama_perusahaan || item.penyedia_jasa || ""
+      item.nama_perusahaan || item.penyedia_jasa || "",
     ).toLowerCase();
     const spk = String(
-      item.nomor_spk || item.nomor_kontrak || ""
+      item.nomor_spk || item.nomor_kontrak || "",
     ).toLowerCase();
     return nama.includes(q) || penyedia.includes(q) || spk.includes(q);
   });
@@ -279,19 +289,21 @@ watch(
       activePreviewRecord.value = null;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const isAllSelected = computed(() => {
   return (
     filteredPembayaran.value.length > 0 &&
-    filteredPembayaran.value.every((item) => selectedIds.value.includes(item.id))
+    filteredPembayaran.value.every((item) =>
+      selectedIds.value.includes(item.id),
+    )
   );
 });
 
 const isIndeterminate = computed(() => {
   const selectedInView = filteredPembayaran.value.filter((item) =>
-    selectedIds.value.includes(item.id)
+    selectedIds.value.includes(item.id),
   ).length;
   return selectedInView > 0 && selectedInView < filteredPembayaran.value.length;
 });
@@ -353,7 +365,7 @@ const handleDeletePembayaran = async (item) => {
   } catch (err) {
     alert(
       "Gagal menghapus data pembayaran: " +
-        (err.response?.data?.message || err.message)
+        (err.response?.data?.message || err.message),
     );
   }
 };
@@ -362,7 +374,7 @@ const handleBulkDeletePembayaran = async () => {
   if (selectedIds.value.length === 0) return;
   if (
     !confirm(
-      `Hapus ${selectedIds.value.length} data pembayaran yang dipilih secara permanen?`
+      `Hapus ${selectedIds.value.length} data pembayaran yang dipilih secara permanen?`,
     )
   ) {
     return;
@@ -371,14 +383,14 @@ const handleBulkDeletePembayaran = async () => {
   isBulkDeleting.value = true;
   try {
     await Promise.all(
-      selectedIds.value.map((id) => api.delete(`/pembayaran/${id}`))
+      selectedIds.value.map((id) => api.delete(`/pembayaran/${id}`)),
     );
     selectedIds.value = [];
     emit("refresh");
   } catch (err) {
     alert(
       "Gagal menghapus daftar pembayaran terpilih: " +
-        (err.response?.data?.message || err.message)
+        (err.response?.data?.message || err.message),
     );
   } finally {
     isBulkDeleting.value = false;
@@ -411,7 +423,11 @@ const aktifTemplateKomponen = computed(() => {
   if (docId === "bast" || docId === "bast1" || docKode.includes("bast")) {
     return markRaw(TemplateBast);
   }
-  if (docId === "ba_keterlambatan" || docKode.includes("terlambat") || docKode === "ba-tl") {
+  if (
+    docId === "ba_keterlambatan" ||
+    docKode.includes("terlambat") ||
+    docKode === "ba-tl"
+  ) {
     return markRaw(TemplateKeterlambatan);
   }
   if (
@@ -455,7 +471,7 @@ const handleUnduh = async () => {
       props.activeDoc?.title || props.activeDoc?.name || "Dokumen-Pembayaran";
     const kontenHtml = templateWrapperRef.value.innerHTML;
     const styleTags = Array.from(
-      document.querySelectorAll('style, link[rel="stylesheet"]')
+      document.querySelectorAll('style, link[rel="stylesheet"]'),
     )
       .map((el) => el.outerHTML)
       .join("\n");
@@ -494,7 +510,7 @@ const handleUnduh = async () => {
 const handlePrint = () => {
   console.log(
     '[Oultra29] Mencetak dokumen 8.5" x 13" Portrait:',
-    props.activeDoc?.title || props.activeDoc?.name
+    props.activeDoc?.title || props.activeDoc?.name,
   );
   window.print();
 };
@@ -508,15 +524,13 @@ const handlePrint = () => {
       class="sda-full-bleed print:hidden bg-white/95 backdrop-blur-xl border-y border-sky-200/90 shadow-[0_10px_30px_rgba(6,182,212,0.08)]"
     >
       <!-- Header Tabel Sejajar Grid Dalam (.sda-inner) -->
-      <div
-        class="bg-white    border-b border-sky-200/80"
-      >
+      <div class="bg-white border-b border-sky-200/80">
         <div
           class="sda-inner py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5"
         >
           <div class="flex items-start gap-3">
             <div
-              class="w-10 h-10 rounded-xl bg-whiter   text-slate-900 flex items-center justify-center shrink-0 shadow-sm mt-0.5"
+              class="w-10 h-10 rounded-xl bg-whiter text-slate-900 flex items-center justify-center shrink-0 shadow-sm mt-0.5"
             >
               <svg
                 class="w-5 h-5"
@@ -562,7 +576,6 @@ const handlePrint = () => {
                 placeholder="Cari pekerjaan / CV / SPK..."
                 class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-sky-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 text-xs text-slate-900 placeholder-teal-600/50 focus:outline-none transition shadow-xs border-slate-300"
               />
-              
             </div>
 
             <template v-if="selectedIds.length > 0">
@@ -605,11 +618,13 @@ const handlePrint = () => {
                     :indeterminate="isIndeterminate"
                     @change="toggleSelectAll"
                     title="Pilih Semua"
-                    class="w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500 cursor-pointer bg-white border-slate-300 text-slate-900"
+                    class="w-4 h-4 rounded border-slate-300 text-slate-700 focus:ring-blue-500 cursor-pointer bg-white border-slate-300 text-slate-900"
                   />
                 </th>
                 <th class="px-3 py-3 text-center w-12">No</th>
-                <th class="px-4 py-3">Nama Pekerjaan &amp; Referensi Kontrak</th>
+                <th class="px-4 py-3">
+                  Nama Pekerjaan &amp; Referensi Kontrak
+                </th>
                 <th class="px-4 py-3 w-[24%]">Penyedia Jasa</th>
                 <th class="px-4 py-3 text-right w-[18%] whitespace-nowrap">
                   Nilai Pembayaran
@@ -634,7 +649,7 @@ const handlePrint = () => {
                     type="checkbox"
                     :value="item.id"
                     v-model="selectedIds"
-                    class="w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500 cursor-pointer bg-white border-slate-300 text-slate-900"
+                    class="w-4 h-4 rounded border-slate-300 text-slate-700 focus:ring-blue-500 cursor-pointer bg-white border-slate-300 text-slate-900"
                   />
                 </td>
                 <td class="px-3 py-3.5 text-center">
@@ -733,7 +748,9 @@ const handlePrint = () => {
                 <td
                   class="px-4 py-3.5 text-right font-mono font-extrabold text-amber-700 whitespace-nowrap"
                 >
-                  {{ formatRupiah(item.jumlah_pembayaran || item.nilai_kontrak) }}
+                  {{
+                    formatRupiah(item.jumlah_pembayaran || item.nilai_kontrak)
+                  }}
                 </td>
               </tr>
 
@@ -899,7 +916,7 @@ const handlePrint = () => {
 
 .lembar-kertas-85x13,
 .lembar-kertas-85x13 *:not(.panduan-margin-f4) {
-  font-family: 'Arial Narrow', Arial, sans-serif !important;
+  font-family: "Arial Narrow", Arial, sans-serif !important;
   font-size: 10pt !important;
 }
 
@@ -959,13 +976,3 @@ const handlePrint = () => {
   }
 }
 </style>
-
-
-
-
-
-
-
-
-
-

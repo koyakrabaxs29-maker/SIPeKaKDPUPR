@@ -1,6 +1,6 @@
 /**
 - Composable Logika Input & Edit Pembayaran (Terintegrasi DPA/RKA SIPD, Berita Acara & Kwitansi)
-- SIPeKaK DPUPR Kabupaten Karimun
+- SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
 - Developer ID / Signature: Oultra29
  */
 import { ref, onMounted } from "vue";
@@ -17,7 +17,6 @@ export function usePembayaranInputForm() {
   const daftarKegiatan = ref([]);
   const daftarPembayaran = ref([]);
   const daftarSquad = ref([]);
-  const daftarProgres = ref([]);
   const selectedKegiatanId = ref("");
   const loadingInit = ref(false);
   const saving = ref(false);
@@ -29,14 +28,12 @@ export function usePembayaranInputForm() {
         api.get("/kegiatan"),
         api.get("/pembayaran").catch(() => ({ data: { data: [] } })),
         api.get("/squad").catch(() => ({ data: { data: [] } })),
-        api.get("/progres").catch(() => ({ data: { data: [] } })),
       ]);
 
       daftarKegiatan.value = resKegiatan.data?.data || resKegiatan.data || [];
       daftarPembayaran.value =
         resPembayaran.data?.data || resPembayaran.data || [];
       daftarSquad.value = resSquad.data?.data || resSquad.data || [];
-      daftarProgres.value = resProgres?.data?.data || resProgres?.data || [];
 
       const queryPembayaranId = route.query?.id ? String(route.query.id) : "";
       const queryKegiatanId = route.query?.kegiatan_id
@@ -137,7 +134,7 @@ export function usePembayaranInputForm() {
     const namaBidang =
       item.nama_bidang ||
       extra.nama_bidang ||
-      "DPUPR Kabupaten Karimun";
+      "Bidang Sumber Daya Air - Dinas PUPR";
     const kodeProgram =
       item.kode_program ||
       extra.kode_program ||
@@ -468,7 +465,6 @@ export function usePembayaranInputForm() {
     daftarKegiatan,
     daftarPembayaran,
     daftarSquad,
-    daftarProgres,
     selectedKegiatanId,
     loadingInit,
     saving,
@@ -486,7 +482,6 @@ export function usePembayaranInputForm() {
     handleReset,
   };
 }
-
 
 
 
