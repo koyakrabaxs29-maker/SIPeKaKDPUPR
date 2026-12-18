@@ -112,7 +112,6 @@
             <span
               class="text-xs font-extrabold uppercase tracking-wider text-teal-900"
             >
-              {{ isCrossSotkView ? 'Direktori Personil Lintas Bidang' : ('Daftar Personil ' + activeSotkLabel) }}
             </span>
             <span
               class="px-2.5 py-0.5 rounded-full bg-cyan-600/10 border border-cyan-500/30 text-[10.5px] font-extrabold text-cyan-800"
@@ -284,9 +283,7 @@ const resolveSotkNameOultra29 = (item, fallbackId = "") => {
   return id ? `SOTK #${id}` : "Lintas / Belum Terikat";
 }; // [Oultra29]
 
-              {{ isCrossSotkView ? 'Direktori Personil Lintas Bidang' : ('Daftar Personil ' + activeSotkLabel) }}
 
-  const found = sotkFilterOptions.value.find((o) => String(o.value) === String(selectedSotkFilter.value));
 const isCrossSotkView = computed(() => isSuperAdminBanner && selectedSotkFilter.value === 'ALL'); // [Oultra29]
 const activeSotkLabel = computed(() => {
   if (selectedSotkFilter.value === 'ALL') return 'Semua Bidang (SOTK)';
