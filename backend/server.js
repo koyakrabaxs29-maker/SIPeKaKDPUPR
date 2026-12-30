@@ -33,6 +33,8 @@ require('./config/jwtConfig');
 
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet'); // [Oultra29]
+const rateLimit = require('express-rate-limit'); // [Oultra29]
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const ensureDefaultUser = require('./config/ensureDefaultUser');
@@ -44,6 +46,29 @@ const isProduction = String(process.env.NODE_ENV || '').trim().toLowerCase() ===
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.disable('x-powered-by'); // [Oultra29]
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginResourcePolicy: { policy: 'same-site' },
+})); // [Oultra29]
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Terlalu banyak percobaan login. Coba lagi beberapa menit.' },
+}); // [Oultra29]
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+}); // [Oultra29]
+
+app.use('/api/auth/login', authLimiter); // [Oultra29]
+app.use('/api', apiLimiter); // [Oultra29]
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
